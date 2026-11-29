@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2](https://github.com/NavesDev/clickly/compare/v1.0.1...v1.0.2) (2026-11-29)
+
+
+### Correções
+
+* stop local variables from hiding the Installer, State, Bridge and Tray classes ([25cb6c4](https://github.com/NavesDev/clickly/commit/25cb6c4a06d7e02b7f7fd6e768f750a972f7347b))
+* stop local variables from hiding the Installer, State, Bridge and Tray classes ([7e5f0a8](https://github.com/NavesDev/clickly/commit/7e5f0a8de051853018f837795be7af9e29ad5b47))
+
 ## [1.0.1](https://github.com/NavesDev/clickly/compare/v1.0.0...v1.0.1) (2026-11-29)
 
 
