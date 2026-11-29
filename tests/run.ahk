@@ -6,7 +6,7 @@
 #Include ..\src\core\State.ahk
 #Include ..\src\core\ClickEngine.ahk
 #Include ..\src\core\Config.ahk
-#Include ..\setup\WebView2Check.ahk
+#Include ..\src\common\WebView2Check.ahk
 #Include ..\setup\Installer.ahk
 
 State.silent := true

@@ -207,7 +207,9 @@ The app still creates `%APPDATA%\Clickly` (D6), `%LOCALAPPDATA%\Clickly` (UI cac
 - **Rollback:** each finished step registers an undo action. A failure or a cancel undoes them in reverse order. Files being replaced are kept as `.old` until the registry step succeeds, so a failed update leaves the old version working.
 - **Uninstall:** deletes `Clickly.exe` and `ClicklySetup.exe`, the install folder only if it's then empty (the user may have picked a shared folder), the three shortcuts, the cache, the registry entry, and `%APPDATA%\Clickly` only if the user turns off "Keep my profiles and settings". Setup can't delete itself while running from the install folder, so it copies itself to `%TEMP%` and runs from there; that copy deletes itself on exit.
 
-**WebView2:** Setup itself draws with WebView2, so `WebView2Check` runs first. If the runtime is missing, a native AHK window downloads Microsoft's Evergreen bootstrapper, checks its Microsoft signature, and installs it per user (`/silent /install`).
+**WebView2:** Setup itself draws with WebView2, so `WebView2Check` runs first. If the runtime is missing, a native AHK window downloads Microsoft's Evergreen bootstrapper, checks its Microsoft signature, and installs it per user (`/silent /install`). The app's window falls back to the same check if the runtime disappears later.
+
+**WebView2Loader.dll:** WebView2.ahk finds it in `lib/WebView2/<bits>bit/` when running from source, but a compiled .exe has no `lib/` folder. `build.ps1` embeds the DLL matching the base AutoHotkey.exe (resource `webview2/WebView2Loader.dll`) in both executables, and `WebViewWindow.LoaderDll` unpacks it next to the UI files before the window opens.
 
 **Messages** (same pattern as D2):
 - UI → Setup: `ready`, `install {options}`, `update`, `repair`, `uninstall {keepSettings}`, `cancel`, `browse`, `launch`, `window`, `dragWindow`.
@@ -234,7 +236,8 @@ clickly/
 │  │  ├─ FocusWatcher.ahk    SetWinEventHook for the foreground window
 │  │  └─ Config.ahk          load, atomic save, migration
 │  ├─ common/                shared by the app and Setup (D11)
-│  │  ├─ WebViewWindow.ahk   borderless Gui, WebView2, dragging
+│  │  ├─ WebViewWindow.ahk   borderless Gui, WebView2, dragging, embedded WebView2Loader.dll
+│  │  ├─ WebView2Check.ahk   detects and installs the WebView2 Runtime
 │  │  └─ Resources.ahk       unpacks files embedded by Ahk2Exe
 │  └─ app/
 │     ├─ MainWindow.ahk      the app window: a resizable WebViewWindow with pin on top
@@ -243,8 +246,7 @@ clickly/
 ├─ setup/                    the installer, ClicklySetup.exe (D11)
 │  ├─ ClicklySetup.ahk       entry point: arguments, WebView2 check, window
 │  ├─ Installer.ahk          install, update, repair, uninstall, rollback
-│  ├─ SetupBridge.ahk        Setup UI ↔ Installer messages
-│  └─ WebView2Check.ahk      detects and installs the WebView2 Runtime
+│  └─ SetupBridge.ahk        Setup UI ↔ Installer messages
 ├─ ui/                       React + TypeScript (its own Node toolchain), two pages
 │  ├─ index.html             app entry page: an empty shell that loads src/main.tsx
 │  ├─ setup.html             Setup entry page: loads src/setup/main.tsx

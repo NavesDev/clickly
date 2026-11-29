@@ -1,5 +1,6 @@
-; WebView2Check: makes sure the WebView2 Runtime exists before Setup opens its WebView2 window (D11).
+; WebView2Check: makes sure the WebView2 Runtime exists before a WebView2 window opens (D11).
 ; If it's missing, a small native window downloads Microsoft's bootstrapper and installs it for this user.
+; Shared by Setup (checked before its window opens) and the app (WebViewWindow falls back to it).
 #Requires AutoHotkey v2.0
 
 class WebView2Check {
@@ -24,15 +25,15 @@ class WebView2Check {
     }
 
     ; Returns true when the runtime is ready, false when the user gave up.
-    static Ensure() {
+    static Ensure(title := "Clickly Setup") {
         if WebView2Check.IsInstalled()
             return true
-        return WebView2Check.Prompt()
+        return WebView2Check.Prompt(title)
     }
 
-    static Prompt() {
+    static Prompt(title := "Clickly Setup") {
         result := false
-        g := Gui("-MinimizeBox", "Clickly Setup")
+        g := Gui("-MinimizeBox", title)
         g.SetFont("s10", "Segoe UI")
         g.MarginX := 24, g.MarginY := 20
         g.SetFont("s12 w600")
@@ -74,7 +75,7 @@ class WebView2Check {
 
     ; Downloads the Evergreen bootstrapper, checks Microsoft's signature, and installs per user.
     static Download(status) {
-        dir := A_Temp "\ClicklySetup"
+        dir := A_Temp "\ClicklyWebView2"
         DirCreate(dir)
         exe := dir "\MicrosoftEdgeWebview2Setup.exe"
         Download(WebView2Check.BOOTSTRAPPER, exe)
