@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status: accepted** (2026-11-29). D1, D6, and D8 were confirmed after review.
+> **Status: accepted** (2026-11-29). D1, D6, and D8 were confirmed after review. D11 (installer) was approved with [its mockup](mockup/installer.html).
 
 Expected behavior lives in [specification.md](specification.md). This document explains how Clickly is built to meet it.
 
@@ -120,12 +120,14 @@ Hotkeys are stored in AutoHotkey syntax (`^!F6`) and converted to the display fo
 
 A shortcut to the `.exe` in the user's `shell:startup` folder. No registry changes and no admin rights needed.
 
+The app is the only owner of this shortcut. When the user picks "Start with Windows" in Setup (D11), Setup runs `Clickly.exe --set-startup=on`, which saves the setting, creates the shortcut, and exits without opening the window. That keeps the setting and the shortcut from disagreeing.
+
 ### D8. Ship as a compiled .exe
 
 - `npm run build` in `ui/` compiles the React app into `ui/dist/`. **Ahk2Exe** then produces a single `Clickly.exe` with `ui/dist/` embedded as resources, served to WebView2 from memory or a temp folder.
 - End users **don't need to install AutoHotkey**.
-- If the WebView2 Runtime is missing (rare, only on some Windows 10 machines), the app shows a message with Microsoft's official download link.
-- Releases are published on GitHub with the `.exe` and its SHA-256 hash.
+- If the WebView2 Runtime is missing (rare, only on some Windows 10 machines), the app shows a message with Microsoft's official download link. With Setup (D11) this almost never happens, because Setup installs the runtime first.
+- Releases are published on GitHub with `ClicklySetup.exe` as the main download (D11), plus `Clickly.exe`, each with its SHA-256 hash.
 
 ### D9. Language
 
@@ -164,6 +166,61 @@ The UI is split by **feature** (what the user does), not by file type. Each feat
 
 **Development needs Node.js.** End users don't: the release `.exe` already contains the compiled UI.
 
+### D11. Installer: ClicklySetup.exe
+
+**Decision:** a second program, `ClicklySetup.exe`, built the same way as the app: an AutoHotkey core and a React UI in a borderless WebView2 window, with the same design system. It installs, updates, repairs, and uninstalls Clickly **for the current user, without admin rights**. The approved look is [mockup/installer.html](mockup/installer.html).
+
+```
+┌──────────────────────── ClicklySetup.exe (AutoHotkey v2) ────────────────────────┐
+│  ClicklySetup.ahk  entry point: arguments, self-copy for uninstall               │
+│        ├─▶ WebView2Check ── runtime missing? → native window → Microsoft installer│
+│        ▼                                                                         │
+│   UI (WebView2)                        Setup core (AHK)                          │
+│  ┌──────────────────────┐   commands   ┌────────────────────────────────────┐    │
+│  │ SetupApp (React+TS)  │ ───────────▶ │ SetupBridge  validates messages    │    │
+│  │ ui/src/setup/        │ ◀─────────── │ Installer    Detect, Install,      │    │
+│  │ uses shared/ui       │  state and   │              Uninstall, rollback   │    │
+│  └──────────────────────┘  progress    └────────────────────────────────────┘    │
+│  Embedded: ui/dist-setup  +  Clickly.exe (the payload)                           │
+└──────────────────────────────────────────────────────────────────────────────────┘
+```
+
+| Alternative | Why not |
+|---|---|
+| Inno Setup / NSIS | Quick, but a classic wizard that doesn't look like Clickly, and a second toolchain |
+| WiX / MSI | Built for admin and enterprise installs; heavy for a per-user app |
+| MSIX | Needs a certificate and packaging identity, and changes how `shell:startup` and files work |
+
+**What gets installed:**
+
+```
+%LOCALAPPDATA%\Programs\Clickly\Clickly.exe        the app (folder can be changed in Options)
+%LOCALAPPDATA%\Programs\Clickly\ClicklySetup.exe   a copy of Setup, used as the uninstaller
+Start menu\Programs\Clickly.lnk                    and Desktop\Clickly.lnk if chosen
+HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Clickly   the "Installed apps" entry
+```
+
+The app still creates `%APPDATA%\Clickly` (D6), `%LOCALAPPDATA%\Clickly` (UI cache and WebView2 data, D8), and the startup shortcut (D7).
+
+**Flows** (all in `Installer.ahk`):
+- **Install / update / repair:** check WebView2, close a running Clickly (by closing its hidden main window, so `OnExit` releases held buttons and saves; forced after 5 s), copy the files, set the shortcuts, write the registry entry, ask the app to apply "Start with Windows" if chosen (D7), and delete UI caches of older versions. Update and repair reuse the installed folder and shortcuts.
+- **Rollback:** each finished step registers an undo action. A failure or a cancel undoes them in reverse order. Files being replaced are kept as `.old` until the registry step succeeds, so a failed update leaves the old version working.
+- **Uninstall:** deletes `Clickly.exe` and `ClicklySetup.exe`, the install folder only if it's then empty (the user may have picked a shared folder), the three shortcuts, the cache, the registry entry, and `%APPDATA%\Clickly` only if the user turns off "Keep my profiles and settings". Setup can't delete itself while running from the install folder, so it copies itself to `%TEMP%` and runs from there; that copy deletes itself on exit.
+
+**WebView2:** Setup itself draws with WebView2, so `WebView2Check` runs first. If the runtime is missing, a native AHK window downloads Microsoft's Evergreen bootstrapper, checks its Microsoft signature, and installs it per user (`/silent /install`).
+
+**Messages** (same pattern as D2):
+- UI → Setup: `ready`, `install {options}`, `update`, `repair`, `uninstall {keepSettings}`, `cancel`, `browse`, `launch`, `window`, `dragWindow`.
+- Setup → UI: `state {version, mode, installed, appRunning, defaultFolder}`, `progress {step, percent}`, `done {action}`, `error {action, step, message}` (`message: "cancelled"` for a cancel), `folder {path}`.
+
+**Command line:** `--uninstall` (the "Installed apps" entry), `--silent` (no window: install with defaults or uninstall keeping settings), `--dev` (UI from `npm run dev:setup`), `--payload=<path>` (from source; default `build\out\Clickly.exe`).
+
+**Rules:**
+- `setup/` uses only `lib/` and `src/common/` from the AHK code. It never includes `src/core/` or `src/app/`.
+- `src/common/` (the WebView2 window and resource extraction) knows nothing about the app or Setup.
+- `ui/src/setup/` imports only from `shared/` (design system, styles, i18n), never from `app/` or `features/`. It has its own bridge and mock, since its messages differ from the app's.
+- The version shown and registered is read from the embedded `Clickly.exe`, so it can't disagree with the app.
+
 ## Folder structure
 
 ```
@@ -176,17 +233,27 @@ clickly/
 │  │  ├─ HotkeyManager.ahk   creates and removes hotkeys with HotIf, Suspend, key recording
 │  │  ├─ FocusWatcher.ahk    SetWinEventHook for the foreground window
 │  │  └─ Config.ahk          load, atomic save, migration
+│  ├─ common/                shared by the app and Setup (D11)
+│  │  ├─ WebViewWindow.ahk   borderless Gui, WebView2, dragging
+│  │  └─ Resources.ahk       unpacks files embedded by Ahk2Exe
 │  └─ app/
-│     ├─ MainWindow.ahk      borderless Gui, WebView2, dragging, pin on top
+│     ├─ MainWindow.ahk      the app window: a resizable WebViewWindow with pin on top
 │     ├─ Bridge.ahk          UI ↔ core messages
 │     └─ Tray.ahk            icon, menu, click to toggle
-├─ ui/                       React + TypeScript app (its own Node toolchain)
-│  ├─ index.html             Vite entry page: an empty shell that loads src/main.tsx
+├─ setup/                    the installer, ClicklySetup.exe (D11)
+│  ├─ ClicklySetup.ahk       entry point: arguments, WebView2 check, window
+│  ├─ Installer.ahk          install, update, repair, uninstall, rollback
+│  ├─ SetupBridge.ahk        Setup UI ↔ Installer messages
+│  └─ WebView2Check.ahk      detects and installs the WebView2 Runtime
+├─ ui/                       React + TypeScript (its own Node toolchain), two pages
+│  ├─ index.html             app entry page: an empty shell that loads src/main.tsx
+│  ├─ setup.html             Setup entry page: loads src/setup/main.tsx
 │  ├─ package.json
 │  ├─ tsconfig.json
-│  ├─ vite.config.ts
+│  ├─ vite.config.ts         default mode → dist/, --mode setup → dist-setup/
 │  └─ src/
 │     ├─ main.tsx            mounts <App /> and connects the bridge
+│     ├─ setup/              the Setup UI: SetupApp, screens/, bridge/ (+ mock), hooks/useSetup.ts
 │     ├─ app/
 │     │  ├─ App.tsx          window layout: title bar, sidebar, active tab
 │     │  ├─ TitleBar.tsx
@@ -206,12 +273,12 @@ clickly/
 │        ├─ i18n/            en.json, pt-BR.json, useT.ts
 │        └─ styles/          tokens.css, global.css
 ├─ lib/                      pinned third-party AHK libraries (WebView2.ahk, JSON.ahk)
-├─ tests/                    AHK core tests (R1, CPS limit, config migration)
-├─ build/                    build script: ui build, then Ahk2Exe, plus icons
+├─ tests/                    AHK tests: core (R1, CPS limit, config migration) and InstallerTest.ahk
+├─ build/                    build script: ui builds, then Ahk2Exe for Clickly.exe and ClicklySetup.exe, plus icons
 └─ docs/
    ├─ specification.md
    ├─ architecture.md
-   └─ mockup/index.html
+   └─ mockup/                index.html (app), installer.html (Setup)
 ```
 
 ### Inside a feature
@@ -307,12 +374,32 @@ features/master/
 | A button stuck down in hold mode | Release the button on every exit path (`OnExit`, panic, window switch, master off) |
 | The third-party WebView2 library changes or disappears | Vendor a pinned copy in `lib/`, with its license |
 | A click hotkey swallows a key the game needs | Conflict warning in the UI and F-key defaults |
+| Smart App Control (Windows 11) blocks unsigned executables, including `AutoHotkey64.exe` and unsigned `Clickly.exe` and `ClicklySetup.exe` | Sign both release builds (`build.ps1 -CertThumbprint`; the app is signed before Setup embeds it). Until then, document it: affected users can't run Clickly. |
+| A failed or cancelled install leaves a half-installed app | Every install step has an undo action, run in reverse on failure (D11); an update keeps the old files until it succeeds |
+| Uninstall deletes files the user keeps in the install folder | Uninstall deletes only Clickly's own files and removes the folder only when it's empty (D11) |
+
+## Implementation notes
+
+Details settled while implementing, within the decisions above:
+
+- **Vendored libraries** (`lib/`, MIT, pinned to thqby/ahk2_lib commit `06aed7a`): `JSON.ahk`, `WebView2/WebView2.ahk` with `WebView2Loader.dll` (signed by Microsoft), and their dependencies `ComVar.ahk` and `Promise.ahk`. The license is in `lib/LICENSE.ahk2_lib`.
+- **Messages** (D2): besides the listed commands, the UI sends `ready` (asks for the first snapshot), `selectClick` (the click the global hotkeys act on), `startAll`/`stopAll`, `removeProfile`, `exportProfiles`, `cancelRecord`, `pickPoint`, `window` (pin, minimize, close), and `dragWindow`. `simulateFocus` exists only in the mock core.
+- **Snapshot**: `runtime` carries the active profile, the focused game, the edited click, running clicks, the hotkey being recorded and the last recording's conflict result. `stats` carries counters, also sent alone in ticks.
+- **Schema** (D6): `maxTotalCps: 0` means unlimited, and `settings.warnConflicts` stores the Hotkeys tab's "Warn when the game already uses a hotkey". Schema version 0 (files without `schemaVersion`) is migrated by `Config.MigrateV0`.
+- **UI files** (D8): the window serves `ui/dist` through the WebView2 virtual host `https://clickly.ui/`, since module scripts don't load from `file://`. The compiled `.exe` unpacks its embedded files to `%LOCALAPPDATA%\Clickly\app\<version>\` on first run.
+- **Start with Windows** (D7) lives in `app/Tray.ahk` (`Startup` class); the shortcut passes `--startup`, which keeps the window in the tray.
+- **Shared window** (D11): `src/common/WebViewWindow.ahk` holds what the app and Setup windows share; `MainWindow` extends it with the size, resizing, and pin on top. `src/common/Resources.ahk` unpacks embedded files for both.
+- **Embedded resources** (D8, D11): `build.ps1` adds every file with an explicit RCDATA type (`;@Ahk2Exe-AddResource *10 ...`); without it Ahk2Exe stores `.ico` and `.html` files as icon and HTML resources, which `Resources.Extract` doesn't look for. Setup unpacks its UI to `%TEMP%\ClicklySetup\ui` on every run and the payload to `%TEMP%\ClicklySetup\payload`.
+- **Variable names** (AutoHotkey is case-insensitive): a variable or parameter named `json` hides the `JSON` class, so `JSON.parse(json)` fails. Message handlers name the text `text`.
+- **Mouse button icons** are a shared UI primitive (`MouseButtonIcon` in `shared/ui`), since `clicks`, `hotkeys`, and `profiles` all show them.
 
 ## Next steps
 
-1. Vendor `WebView2.ahk` and `JSON.ahk` into `lib/` after checking their licenses.
-2. Proof of concept: a WebView2 window showing the mockup and exchanging one message with AHK.
-3. Core: `State` + `Config` + tests for rule R1.
-4. `ClickEngine` + `HotkeyManager` + `FocusWatcher`.
-5. Wire the real UI to the core and add the tray.
-6. Ahk2Exe build and first release.
+1. ~~Vendor `WebView2.ahk` and `JSON.ahk` into `lib/` after checking their licenses.~~
+2. ~~Core: `State`, `Config`, `ClickEngine`, `HotkeyManager`, `FocusWatcher`, with tests in `tests/run.ahk`.~~
+3. ~~React UI by feature, mock core, and UI tests.~~
+4. ~~`MainWindow`, `Bridge`, `Tray`, and the build script.~~
+5. ~~Run the core tests on a machine where AutoHotkey can run.~~ They run now; one failure is open: `JSON.parse` accepts a corrupt config such as `{nope`, so `Config.Load` doesn't keep it as `.bad`.
+6. Run the real app (see the Smart App Control risk).
+7. ~~Installer (D11): `setup/`, `ui/src/setup/`, tests, and the build.~~
+8. Ahk2Exe build of both `.exe` files, a real install, update, and uninstall on a clean Windows 10 and 11, code signing, and first release.
