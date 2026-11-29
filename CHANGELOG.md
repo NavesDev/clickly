@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.3](https://github.com/NavesDev/clickly/compare/v1.0.2...v1.0.3) (2026-11-29)
+
+
+### Correções
+
+* make the WebView visible when the window is shown ([377adda](https://github.com/NavesDev/clickly/commit/377adda15a153bacc54382dab13987b2885d6441))
+* make the WebView visible when the window is shown ([f7499f6](https://github.com/NavesDev/clickly/commit/f7499f6437ec5d9e8219414357e0e61f1bae4357))
+
 ## [1.0.2](https://github.com/NavesDev/clickly/compare/v1.0.1...v1.0.2) (2026-11-29)
 
 
