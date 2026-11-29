@@ -11,9 +11,9 @@ Expected behavior lives in [specification.md](specification.md). This document e
 │                                                                             │
 │   UI (WebView2)                     Core (AutoHotkey)                       │
 │  ┌───────────────────┐   JSON    ┌──────────────────────────────────────┐   │
-│  │ index.html        │ ───────▶  │ Bridge        receives UI commands   │   │
-│  │ app.js            │ ◀───────  │               and sends back state   │   │
-│  │ styles.css        │  state    ├──────────────────────────────────────┤   │
+│  │ React + TS        │ ───────▶  │ Bridge        receives UI commands   │   │
+│  │ features/         │ ◀───────  │               and sends back state   │   │
+│  │ shared/           │  state    ├──────────────────────────────────────┤   │
 │  └───────────────────┘           │ State         profiles, clicks, R1   │   │
 │                                  │ HotkeyManager registers hotkeys      │   │
 │   Tray  ───────────────────────▶ │ FocusWatcher  reports window changes │   │
@@ -30,7 +30,7 @@ Expected behavior lives in [specification.md](specification.md). This document e
 
 ### D1. HTML UI inside WebView2
 
-**Decision:** the window is a borderless AutoHotkey `Gui` filled by a WebView2 control, the same engine as Microsoft Edge. The UI is HTML, CSS, and JavaScript, built directly from the [mockup](mockup/index.html).
+**Decision:** the window is a borderless AutoHotkey `Gui` filled by a WebView2 control, the same engine as Microsoft Edge. The UI is a **React + TypeScript** app built with **Vite**, based on the [mockup](mockup/index.html). Its internal structure is described in D10.
 
 | Option | Pros | Cons |
 |---|---|---|
@@ -43,7 +43,7 @@ Expected behavior lives in [specification.md](specification.md). This document e
 ### D2. UI ↔ core messaging
 
 - **UI → core:** `window.chrome.webview.postMessage({type, ...})`. `Bridge.ahk` receives it, validates it, and calls into the core.
-- **Core → UI:** after any change, the core pushes a **full state snapshot** (`{type:"state", ...}`), and the UI re-renders from it. Counters and elapsed time go in lightweight `{type:"tick", ...}` messages, at most 10 times per second.
+- **Core → UI:** after any change, the core pushes a **full state snapshot** (`{type:"state", ...}`), and React re-renders from it. Counters and elapsed time go in lightweight `{type:"tick", ...}` messages, at most 10 times per second.
 - Example commands: `setMaster`, `toggleClick`, `updateClick`, `addClick`, `removeClick`, `setProfileEnabled`, `linkActiveGame`, `recordHotkey`, `setSetting`.
 
 ### D3. Click engine with a single scheduler
@@ -122,7 +122,7 @@ A shortcut to the `.exe` in the user's `shell:startup` folder. No registry chang
 
 ### D8. Ship as a compiled .exe
 
-- **Ahk2Exe** produces a single `Clickly.exe`. The UI files are embedded as resources and served to WebView2 from memory or a temp folder.
+- `npm run build` in `ui/` compiles the React app into `ui/dist/`. **Ahk2Exe** then produces a single `Clickly.exe` with `ui/dist/` embedded as resources, served to WebView2 from memory or a temp folder.
 - End users **don't need to install AutoHotkey**.
 - If the WebView2 Runtime is missing (rare, only on some Windows 10 machines), the app shows a message with Microsoft's official download link.
 - Releases are published on GitHub with the `.exe` and its SHA-256 hash.
@@ -130,7 +130,39 @@ A shortcut to the `.exe` in the user's `shell:startup` folder. No registry chang
 ### D9. Language
 
 - Code, comments, identifiers, commit messages, and documentation are in **English**.
-- UI strings live in translation files (`ui/i18n/en.json`, `ui/i18n/pt-BR.json`), with English as the source language.
+- UI strings live in translation files (`ui/src/shared/i18n/en.json`, `ui/src/shared/i18n/pt-BR.json`), with English as the source language.
+
+### D10. UI organized by feature
+
+The UI is split by **feature** (what the user does), not by file type. Each feature owns its components, hooks, styles, and tests.
+
+| Feature | Covers |
+|---|---|
+| `master` | Master switch in the title bar, "Clickly is off" banner |
+| `status` | Status panel on the Click tab: start/stop all, active profile, stats |
+| `clicks` | Click list, click editor, mouse button picker, speed slider, per-click options |
+| `profiles` | Profile list and cards, per-profile switch, "Link open game", auto-activation options |
+| `hotkeys` | Hotkey recorder chip, click hotkeys per profile, global hotkeys, conflict warning |
+| `settings` | Appearance, safety, and system settings |
+
+**Rules:**
+- A feature exposes a public API through its `index.ts`. Other code imports only from there, never from files inside the feature.
+- Features may import from `shared/` and from another feature's `index.ts` (for example, `clicks` reuses `HotkeyChip` from `hotkeys`). `shared/` never imports from features.
+- Business rules stay in the AHK core. Features only render state and send commands through `shared/bridge`.
+
+**Shared building blocks (`shared/`):**
+- `bridge/`: typed client for `chrome.webview` messages, plus a **mock core** that reproduces the mockup's behavior, so `npm run dev` runs the UI in a regular browser without AutoHotkey.
+- `state/`: a small store fed by state snapshots, read with `useSyncExternalStore` (no extra state library).
+- `types/`: `Profile`, `Click`, `Settings`, and message types, mirroring the `config.json` schema.
+- `ui/`: design system primitives (`Switch`, `Chip`, `Card`, `Button`, `Select`, `Keycap`).
+- `i18n/`: translation files and a `useT()` hook.
+- `styles/`: theme tokens (light and dark) and global styles.
+
+**Styling:** CSS Modules (`Component.module.css`) next to each component, using the tokens from `shared/styles/tokens.css`.
+
+**Testing:** Vitest + React Testing Library, running against the mock core.
+
+**Development needs Node.js.** End users don't: the release `.exe` already contains the compiled UI.
 
 ## Folder structure
 
@@ -144,27 +176,68 @@ clickly/
 │  │  ├─ HotkeyManager.ahk   creates and removes hotkeys with HotIf, Suspend, key recording
 │  │  ├─ FocusWatcher.ahk    SetWinEventHook for the foreground window
 │  │  └─ Config.ahk          load, atomic save, migration
-│  ├─ app/
-│  │  ├─ MainWindow.ahk      borderless Gui, WebView2, dragging, pin on top
-│  │  ├─ Bridge.ahk          UI ↔ core messages
-│  │  └─ Tray.ahk            icon, menu, click to toggle
-│  └─ ui/
-│     ├─ index.html
-│     ├─ app.js
-│     ├─ styles.css
-│     └─ i18n/
-│        ├─ en.json
-│        └─ pt-BR.json
-├─ lib/                      pinned third-party libraries (WebView2.ahk, JSON.ahk)
-├─ tests/                    tests for the UI-free parts (R1, CPS limit, config migration)
-├─ build/                    Ahk2Exe script and icons
+│  └─ app/
+│     ├─ MainWindow.ahk      borderless Gui, WebView2, dragging, pin on top
+│     ├─ Bridge.ahk          UI ↔ core messages
+│     └─ Tray.ahk            icon, menu, click to toggle
+├─ ui/                       React + TypeScript app (its own Node toolchain)
+│  ├─ index.html             Vite entry page: an empty shell that loads src/main.tsx
+│  ├─ package.json
+│  ├─ tsconfig.json
+│  ├─ vite.config.ts
+│  └─ src/
+│     ├─ main.tsx            mounts <App /> and connects the bridge
+│     ├─ app/
+│     │  ├─ App.tsx          window layout: title bar, sidebar, active tab
+│     │  ├─ TitleBar.tsx
+│     │  └─ Sidebar.tsx
+│     ├─ features/
+│     │  ├─ master/          MasterSwitch, DisabledBanner
+│     │  ├─ status/          StatusPanel
+│     │  ├─ clicks/          ClickTab, ClickList, ClickRow, ClickEditor, ButtonPicker, SpeedSlider
+│     │  ├─ profiles/        ProfilesTab, ProfileList, ProfileCard, LinkGameButton
+│     │  ├─ hotkeys/         HotkeysTab, HotkeyChip, GlobalHotkeys, conflict check
+│     │  └─ settings/        SettingsTab and its sections
+│     └─ shared/
+│        ├─ bridge/          client.ts, messages.ts, mockCore.ts
+│        ├─ state/           store.ts, useAppState.ts
+│        ├─ types/           Profile, Click, Settings, messages
+│        ├─ ui/              Switch, Chip, Card, Button, Select, Keycap
+│        ├─ i18n/            en.json, pt-BR.json, useT.ts
+│        └─ styles/          tokens.css, global.css
+├─ lib/                      pinned third-party AHK libraries (WebView2.ahk, JSON.ahk)
+├─ tests/                    AHK core tests (R1, CPS limit, config migration)
+├─ build/                    build script: ui build, then Ahk2Exe, plus icons
 └─ docs/
    ├─ specification.md
    ├─ architecture.md
    └─ mockup/index.html
 ```
 
-**Dependency rule:** `core/` knows nothing about `app/` or `ui/`. `Bridge` and `Tray` talk to the core only through `State`'s public API. That keeps the core testable without a window.
+Each feature folder follows the same shape:
+
+```
+features/clicks/
+├─ index.ts                  public API: export { ClickTab } and anything other features may use
+├─ ClickTab.tsx
+├─ components/
+│  ├─ ClickList.tsx
+│  ├─ ClickRow.tsx
+│  ├─ ClickRow.module.css
+│  ├─ ClickEditor.tsx
+│  ├─ ButtonPicker.tsx
+│  └─ SpeedSlider.tsx
+├─ hooks/
+│  └─ useClickCommands.ts    sends toggleClick, updateClick, addClick, removeClick
+└─ __tests__/
+   └─ ClickEditor.test.tsx
+```
+
+**Dependency rules:**
+- `src/core/` knows nothing about `src/app/` or `ui/`. `Bridge` and `Tray` talk to the core only through `State`'s public API. That keeps the core testable without a window.
+- Inside `ui/src/`, `app/` composes features, features import only `shared/` and other features' `index.ts`, and `shared/` imports nothing from features.
+
+**About `ui/index.html`:** Vite uses it as the entry point. It holds only the page shell (`<div id="root">` and a `<script type="module" src="/src/main.tsx">`). No UI is written in it; React renders everything into `#root`. On build, Vite rewrites it into `ui/dist/index.html` pointing at the bundled, hashed JS and CSS files.
 
 ## Risks
 

@@ -40,6 +40,10 @@ A modern, open-source auto clicker for Windows, built with [AutoHotkey v2](https
 - Windows 10 or 11
 - [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (preinstalled on Windows 11)
 
+### For development
+- [AutoHotkey v2](https://www.autohotkey.com/) for the core (`src/`)
+- [Node.js](https://nodejs.org/) for the React + TypeScript UI (`ui/`)
+
 ## Disclaimer
 Online games with anti-cheat may ban accounts that use automated clicks. Check the game's rules before using Clickly.
 
