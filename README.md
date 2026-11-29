@@ -1,42 +1,47 @@
 # Clickly
 
-Auto clicker moderno e de código aberto para Windows, feito em [AutoHotkey v2](https://github.com/AutoHotkey/AutoHotkey).
+A modern, open-source auto clicker for Windows, built with [AutoHotkey v2](https://github.com/AutoHotkey/AutoHotkey).
 
-> Em desenvolvimento.
+> Work in progress.
 
-## Recursos planejados
+## Planned features
 
-### Clique
-- Vários cliques por perfil, cada um com botão do mouse (esquerdo, meio, direito ou duplo), velocidade e atalho próprios. Eles rodam ao mesmo tempo, por exemplo atacar com o esquerdo e colocar blocos com o direito no Minecraft.
-- Modo do atalho: **liga e desliga** ou **só enquanto segura**.
-- Velocidade em cliques por segundo (1 a 50), com intervalo em ms.
-- Clique em ponto fixo, variação aleatória do intervalo, segurar o botão e parar depois de N cliques.
-- Painel com cliques ativos, total de cliques e tempo.
+### Clicks
+- Multiple clicks per profile, each with its own mouse button (left, middle, right, or double), speed, and hotkey. They can run at the same time, for example attacking with the left button and placing blocks with the right button in Minecraft.
+- Hotkey mode: **toggle** or **hold to click**.
+- Speed in clicks per second (1 to 50), with the interval shown in ms.
+- Fixed point, random interval jitter, hold the button down, and stop after N clicks.
+- Status panel with active clicks, total clicks, and running time.
 
-### Perfis
-- **Perfil Geral** pronto de fábrica: funciona em qualquer janela, sem precisar configurar nada.
-- Perfis opcionais por jogo, vinculados pelo executável (ex.: `javaw.exe`). O perfil do jogo assume quando a janela dele está em foco e o Geral volta ao sair.
-- Cada perfil pode ser ativado ou desativado. Um perfil de jogo desativado faz o jogo usar o Geral.
-- Pausa automática ao trocar de janela (Alt+Tab).
+### Profiles
+- A built-in **General profile** that works in any window, with no setup needed.
+- Optional per-game profiles, linked by executable (e.g. `javaw.exe`). A game's profile takes over while its window is focused, and the General profile comes back when you leave.
+- Every profile can be turned on or off. A disabled game profile makes that game use the General profile.
+- Automatic pause when you switch windows (Alt+Tab).
 
-### Atalhos
-- Interruptor geral **Ativado / Desativado** (padrão `Ctrl+Alt+F6`): quando desativado, nenhum atalho funciona e as teclas ficam livres para o jogo.
-- Botão de pânico (`Esc`): para todos os cliques.
-- Marcar ponto fixo e aumentar ou diminuir a velocidade pelo teclado.
-- Todas as teclas podem ser regravadas, com aviso de conflito com teclas comuns de jogos.
+### Hotkeys
+- A master **On / Off** switch (default `Ctrl+Alt+F6`). While it's off, no hotkey works and the keys stay free for the game.
+- Panic key (`Esc`): stops every click.
+- Keyboard shortcuts to set the fixed point and to raise or lower the speed.
+- Every key can be re-recorded, with a warning when it conflicts with common game keys.
 
-### Ajustes
-- Tema claro, escuro ou seguindo o Windows, idioma e sons.
-- Limite máximo de cliques por segundo (soma de todos os cliques ativos).
-- Modo de envio **Compatibilidade** para jogos que ignoram cliques comuns.
-- Iniciar com o Windows, iniciar já desativado e minimizar para a bandeja.
+### Settings
+- Light, dark, or system theme; language; sounds.
+- Maximum total clicks per second (the sum of all running clicks).
+- **Compatibility** send mode for games that ignore regular clicks.
+- Start with Windows, start disabled, and minimize to the tray.
 
-## Requisitos
-- Windows 10 ou 11
-- [AutoHotkey v2](https://www.autohotkey.com/)
+## Documentation
+- [Specification](docs/specification.md): what Clickly does.
+- [Architecture](docs/architecture.md): how it's built.
+- [Interactive mockup](docs/mockup/index.html): open it in a browser.
 
-## Aviso
-Jogos online com anti-cheat podem banir contas que usam cliques automáticos. Confira as regras do jogo antes de usar.
+## Requirements
+- Windows 10 or 11
+- [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (preinstalled on Windows 11)
 
-## Licença
+## Disclaimer
+Online games with anti-cheat may ban accounts that use automated clicks. Check the game's rules before using Clickly.
+
+## License
 [MIT](LICENSE)

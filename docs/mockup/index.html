@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clickly mockup</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<!--
+  Approved Clickly UI mockup (v9, with the "Stopped" badge removed from the title bar).
+  Interactive prototype only: clicks are simulated and nothing is sent to the system.
+  Open this file in a browser. Use "Simulate focused window" to try profile switching.
+-->
+<style>
+:root{
+  --font-sans:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  --font-mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  --radius:8px;
+  --page:#f3f3f1;--surface:#ffffff;--bg-neutral:#f0efeb;
+  --text-primary:#1f1f1e;--text-secondary:#5f5e5a;--text-muted:#8a8984;
+  --border:rgba(0,0,0,.10);--border-strong:rgba(0,0,0,.18);
+  --fill-primary:#1f1f1e;--on-primary:#ffffff;
+  --fill-accent:#2f6fd6;--bg-accent:#e6f0fc;--text-accent:#1f5bb8;--border-accent:#5b93e6;
+  --fill-success:#2e9a57;--bg-success:#e5f4ea;--text-success:#1f7a42;--border-success:#5fbf83;
+  --fill-danger:#d6453f;--on-danger:#ffffff;--bg-danger:#fcebea;--text-danger:#b3302b;
+  --bg-warning:#fcf2dc;--text-warning:#80560a;--border-warning:#e8c477;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#191918;--surface:#232322;--bg-neutral:#2d2d2b;
+  --text-primary:#f1f0ec;--text-secondary:#b9b8b2;--text-muted:#8b8a85;
+  --border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.20);
+  --fill-primary:#f1f0ec;--on-primary:#1a1a19;
+  --fill-accent:#4a8cf0;--bg-accent:#1c2e4a;--text-accent:#8fb8f5;--border-accent:#4a8cf0;
+  --fill-success:#3fb36b;--bg-success:#17321f;--text-success:#7fd39d;--border-success:#3fb36b;
+  --fill-danger:#e5534b;--on-danger:#ffffff;--bg-danger:#3d1c1a;--text-danger:#f19a94;
+  --bg-warning:#3a2c10;--text-warning:#f0c674;--border-warning:#7a5d1f;
+}}
+:root[data-theme="dark"]{
+  --page:#191918;--surface:#232322;--bg-neutral:#2d2d2b;
+  --text-primary:#f1f0ec;--text-secondary:#b9b8b2;--text-muted:#8b8a85;
+  --border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.20);
+  --fill-primary:#f1f0ec;--on-primary:#1a1a19;
+  --fill-accent:#4a8cf0;--bg-accent:#1c2e4a;--text-accent:#8fb8f5;--border-accent:#4a8cf0;
+  --fill-success:#3fb36b;--bg-success:#17321f;--text-success:#7fd39d;--border-success:#3fb36b;
+  --fill-danger:#e5534b;--on-danger:#ffffff;--bg-danger:#3d1c1a;--text-danger:#f19a94;
+  --bg-warning:#3a2c10;--text-warning:#f0c674;--border-warning:#7a5d1f;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:var(--page);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;line-height:1.5}
+.wrap{max-width:820px;margin:0 auto}
+button,input,select{font:inherit;color:var(--text-primary)}
+button{background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:0 12px;height:32px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover{background:var(--bg-neutral)}
+input:not([type=range]),select{background:var(--surface);border:0.5px solid var(--border-strong);border-radius:var(--radius);height:34px;padding:0 10px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--border-accent);outline-offset:1px}
+input[type=range]{accent-color:var(--fill-accent)}
+p{margin:0}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius);font-size:13px;color:var(--text-secondary);cursor:pointer}
+.nav.on{background:var(--bg-accent);color:var(--text-accent)}
+.card{flex:1;border:0.5px solid var(--border-strong);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;font-size:13px;color:var(--text-secondary)}
+.card i{font-size:20px;display:block;margin-bottom:4px}
+.card.on{border:2px solid var(--border-accent);color:var(--text-accent);background:var(--bg-accent)}
+.h{font-size:12px;color:var(--text-muted);margin:0 0 12px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:0.5px solid var(--border)}
+.opt p{margin:0;font-size:13px}.opt small{display:block;font-size:12px;color:var(--text-muted);margin-top:2px}
+.sw{width:36px;height:20px;border-radius:10px;background:var(--border-strong);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:left .15s}
+.sw.on{background:var(--fill-accent)}.sw.on::after{left:18px}
+.sw.gr.on{background:var(--fill-success)}
+.stat .k{font-size:11px;color:var(--text-muted)}.stat .v{font-size:18px;font-weight:500;font-family:var(--font-mono)}
+.kc{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:28px;padding:0 8px;border:0.5px solid var(--border-strong);border-bottom-width:2px;border-radius:6px;font-family:var(--font-mono);font-size:12px;background:var(--surface);white-space:nowrap}
+.rk{cursor:pointer;min-width:64px}.rk:hover{border-color:var(--border-accent)}
+.rk.rec{border-color:var(--border-accent);color:var(--text-accent);background:var(--bg-accent)}
+.ck{display:flex;align-items:center;gap:14px;padding:12px 14px;border:0.5px solid var(--border);border-radius:12px;margin-bottom:10px;cursor:pointer}
+.ck.sel{border:2px solid var(--border-accent)}
+.ck.run{background:var(--bg-success)}
+.ic{width:34px;height:34px;border-radius:var(--radius);background:var(--bg-neutral);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--text-secondary);flex:none}
+.pb{width:34px;height:34px;border-radius:50%;padding:0;font-size:15px;flex:none}
+.pb.on{background:var(--fill-danger);color:var(--on-danger);border:none}
+.pf{display:flex;align-items:center;gap:14px;padding:14px 16px;border:0.5px solid var(--border);border-radius:12px;margin-bottom:10px}
+.pf.live{border:2px solid var(--border-success)}
+.pf.dis{background:var(--bg-neutral)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:var(--bg-success);color:var(--text-success)}
+.chip.off{background:var(--bg-neutral);color:var(--text-muted)}
+.chip.acc{background:var(--bg-accent);color:var(--text-accent)}
+.chip.dn{background:var(--bg-danger);color:var(--text-danger)}
+.exe{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);background:var(--bg-neutral);padding:2px 6px;border-radius:4px}
+select{height:32px;font-size:13px}
+.ed{border:0.5px solid var(--border);border-radius:12px;padding:20px;margin-top:6px}
+.ban{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--bg-warning);color:var(--text-warning);font-size:13px;border-bottom:0.5px solid var(--border-warning)}
+.win{border:0.5px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface)}
+.body{display:grid;grid-template-columns:150px minmax(0,1fr)}
+.main{padding:24px 26px;min-height:560px}
+.hero{display:flex;align-items:center;gap:20px;padding:18px 20px;border:0.5px solid var(--border);border-radius:12px;margin-bottom:24px;flex-wrap:wrap}
+@media (max-width:640px){.body{grid-template-columns:1fr}#nav{flex-direction:row!important;overflow-x:auto;border-right:none!important;border-bottom:0.5px solid var(--border)}#nav .side-foot{display:none}.main{padding:18px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 14px;border:0.5px dashed var(--border-strong);border-radius:var(--radius);font-size:13px;color:var(--text-secondary);flex-wrap:wrap">
+<i class="ti ti-flask" aria-hidden="true"></i>Simulate focused window
+<select id="sim"><option value="">Any other program</option><option value="1">Minecraft</option><option value="2">Cookie Clicker</option><option value="3">Roblox</option></select>
+<span style="font-size:12px;color:var(--text-muted);margin-left:auto">Ctrl+Alt+F6 turns everything on and off</span>
+</div>
+<div class="win">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:0.5px solid var(--border)">
+<div style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500"><i class="ti ti-pointer" aria-hidden="true" style="font-size:17px;color:var(--text-accent)"></i>Clickly <span style="font-size:11px;color:var(--text-muted);font-weight:400">v1.0</span></div>
+<div style="display:flex;align-items:center;gap:16px;color:var(--text-secondary);font-size:15px">
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 6px 4px 12px;border:0.5px solid var(--border);border-radius:999px"><span id="masterLabel">On</span><div class="sw gr on" id="master" role="switch" aria-label="Turn Clickly on"></div></div>
+<i class="ti ti-pin" aria-hidden="true"></i><i class="ti ti-minus" aria-hidden="true"></i><i class="ti ti-x" aria-hidden="true"></i></div>
+</div>
+<div id="banner" class="ban" style="display:none"><i class="ti ti-power" aria-hidden="true" style="font-size:18px"></i><span style="flex:1">Clickly is off. No hotkey works and the keys are free for the game.</span><button id="turnOn" style="font-size:13px">Turn on</button></div>
+<div class="body">
+<div style="padding:16px 10px;border-right:0.5px solid var(--border);display:flex;flex-direction:column;gap:4px" id="nav">
+<div class="nav on" data-tab="tabClick"><i class="ti ti-click" aria-hidden="true"></i>Click</div>
+<div class="nav" data-tab="tabProfiles"><i class="ti ti-device-gamepad-2" aria-hidden="true"></i>Profiles</div>
+<div class="nav" data-tab="tabHotkeys"><i class="ti ti-command" aria-hidden="true"></i>Hotkeys</div>
+<div class="nav" data-tab="tabSettings"><i class="ti ti-settings" aria-hidden="true"></i>Settings</div>
+<div style="flex:1"></div>
+<div class="side-foot" style="padding:10px 12px;font-size:11px;color:var(--text-muted);line-height:1.5">Active profile<br><span id="sideProfile" style="color:var(--text-secondary);font-size:12px">General</span></div>
+</div>
+<div class="main">
+
+<div class="pane" id="tabClick">
+<div class="hero">
+<button id="go" aria-label="Start all" style="width:60px;height:60px;border-radius:50%;background:var(--fill-primary);color:var(--on-primary);border:none;font-size:24px;flex:none;padding:0"><i class="ti ti-player-play" aria-hidden="true"></i></button>
+<div style="flex:1;min-width:160px"><p id="status" style="margin:0 0 6px;font-size:15px;font-weight:500">Ready</p><span id="detected" class="chip acc"></span></div>
+<div style="display:flex;gap:22px">
+<div class="stat"><p class="k">Active</p><p class="v" id="activeCount">0</p></div>
+<div class="stat"><p class="k">Clicks</p><p class="v" id="totalCount">0</p></div>
+<div class="stat"><p class="k">Time</p><p class="v" id="elapsed">0:00</p></div>
+</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap">
+<p class="h" style="margin:0">Profile clicks</p>
+<div style="display:flex;gap:8px;align-items:center"><select id="editProfile"></select><button id="addClick" style="font-size:13px"><i class="ti ti-plus" aria-hidden="true"></i> Add click</button></div>
+</div>
+<div id="clickList"></div>
+<div class="ed">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px"><i class="ti ti-pencil" aria-hidden="true" style="color:var(--text-muted)"></i><input id="editName" style="flex:1;min-width:0" aria-label="Click name"><button id="removeClick" style="font-size:13px;color:var(--text-danger)"><i class="ti ti-trash" aria-hidden="true"></i> Remove</button></div>
+<p class="h">Mouse button</p>
+<div style="display:flex;gap:10px;margin-bottom:22px" id="editButton">
+<div class="card" data-button="Left"><i class="ti ti-mouse" aria-hidden="true"></i>Left</div>
+<div class="card" data-button="Middle"><i class="ti ti-mouse-2" aria-hidden="true"></i>Middle</div>
+<div class="card" data-button="Right"><i class="ti ti-mouse" aria-hidden="true" style="transform:scaleX(-1)"></i>Right</div>
+<div class="card" data-button="Double"><i class="ti ti-click" aria-hidden="true"></i>Double</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><p class="h" style="margin:0">Speed</p><p style="margin:0;font-size:13px"><span id="cpsValue" style="font-size:20px;font-weight:500;font-family:var(--font-mono)">10</span> <span style="color:var(--text-muted)">clicks/s · <span id="intervalValue">100</span> ms</span></p></div>
+<input type="range" id="speed" min="1" max="50" value="10" step="1" style="width:100%">
+<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin:6px 0 10px"><span>1</span><span>Human ~7</span><span>50</span></div>
+<div class="opt"><div><p>Hotkey</p><small>Click the key, then press the new one</small></div><span class="kc rk" id="editHotkey" data-target="selected">F6</span></div>
+<div class="opt"><div><p>Hotkey mode</p></div><select id="editMode"><option>Toggle</option><option>Hold</option></select></div>
+<div class="opt"><div><p>Always click the same point</p><small>X 960 · Y 540 · <span style="color:var(--text-accent);cursor:pointer">pick on screen</span></small></div><div class="sw" data-switch></div></div>
+<div class="opt"><div><p>Random jitter</p><small>Interval varies ±15% to look human</small></div><div class="sw on" data-switch></div></div>
+<div class="opt"><div><p>Hold the button instead of clicking</p><small>Keeps it pressed until turned off</small></div><div class="sw" data-switch></div></div>
+<div class="opt"><div><p>Stop after a number of clicks</p></div><div class="sw" data-switch></div></div>
+</div>
+</div>
+
+<div class="pane" id="tabProfiles">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><p class="h" style="margin:0">Profiles</p><div style="display:flex;gap:8px"><button style="font-size:13px"><i class="ti ti-plus" aria-hidden="true"></i> Link open game</button><button style="font-size:13px" aria-label="Export"><i class="ti ti-download" aria-hidden="true"></i></button></div></div>
+<div id="profileList"></div>
+<p style="font-size:12px;color:var(--text-muted);margin:4px 0 0;line-height:1.6">Game profile off: that game uses the General profile.<br>General profile off: outside linked games, no hotkey works.</p>
+<p class="h" style="margin-top:28px">Auto activation</p>
+<div class="opt"><div><p>Switch to the game's profile while it's focused</p><small>Leaving the game goes back to the General profile</small></div><div class="sw on" data-switch></div></div>
+<div class="opt"><div><p>Pause on window switch</p><small>Alt+Tab stops every click immediately</small></div><div class="sw on" data-switch></div></div>
+</div>
+
+<div class="pane" id="tabHotkeys">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><p class="h" style="margin:0">Click hotkeys</p><select id="hotkeyProfile"></select></div>
+<div id="hotkeyList"></div>
+<p id="conflictWarning" style="font-size:12px;color:var(--text-danger);margin:8px 0 0;min-height:16px"></p>
+<p class="h" style="margin-top:20px">Global hotkeys</p>
+<div class="opt" style="border-top:none"><div><p>Turn Clickly on and off</p><small>Enables or disables every hotkey at once</small></div><span class="kc rk" data-target="master">Ctrl+Alt+F6</span></div>
+<div class="opt"><div><p>Panic</p><small>Stops every click, hotkeys stay live</small></div><span class="kc rk">Esc</span></div>
+<div class="opt"><div><p>Set fixed point</p><small>Saves the current mouse position to the selected click</small></div><span class="kc rk">Ctrl+F6</span></div>
+<div class="opt"><div><p>Faster and slower</p><small>Selected click, 1 click/s per press</small></div><div style="display:flex;gap:6px"><span class="kc rk">Ctrl+↑</span><span class="kc rk">Ctrl+↓</span></div></div>
+<div class="opt"><div><p>Warn when the game already uses a hotkey</p></div><div class="sw on" data-switch></div></div>
+</div>
+
+<div class="pane" id="tabSettings">
+<p class="h">Appearance</p>
+<div class="opt" style="border-top:none"><div><p>Theme</p></div><select id="theme"><option value="">Follow Windows</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+<div class="opt"><div><p>Language</p></div><select><option>Follow Windows</option><option>English</option><option>Português</option></select></div>
+<div class="opt"><div><p>Sound on toggle</p></div><div class="sw on" data-switch></div></div>
+<div class="opt"><div><p>Notify on profile switch</p><small>Small notification in the corner of the screen</small></div><div class="sw on" data-switch></div></div>
+<p class="h" style="margin-top:28px">Safety</p>
+<div class="opt" style="border-top:none"><div><p>Clicks-per-second limit</p><small>Sum of all running clicks</small></div><select><option>50</option><option>100</option><option>Unlimited</option></select></div>
+<p class="h" style="margin-top:28px">System</p>
+<div class="opt" style="border-top:none"><div><p>Send mode</p><small>Use Compatibility if the game ignores clicks</small></div><select><option>Standard</option><option>Compatibility</option></select></div>
+<div class="opt"><div><p>Start with Windows</p></div><div class="sw" data-switch></div></div>
+<div class="opt"><div><p>Start disabled</p><small>Opens asleep, turn it on when you need it</small></div><div class="sw" data-switch></div></div>
+<div class="opt"><div><p>Minimize to tray</p><small>Click the tray icon to turn Clickly on and off</small></div><div class="sw on" data-switch></div></div>
+<div class="opt"><div><p>Version 1.0</p><small>Open source · AutoHotkey v2</small></div><button style="font-size:13px"><i class="ti ti-refresh" aria-hidden="true"></i> Check for updates</button></div>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+<script>
+const profiles = [
+  { name: 'General', exe: 'any window', icon: 'ti-world', builtin: true, enabled: true,
+    clicks: [{ name: 'Click', button: 'Left', cps: 10, hotkey: 'F6', mode: 'Toggle' }] },
+  { name: 'Minecraft', exe: 'javaw.exe', icon: 'ti-pick', enabled: true,
+    clicks: [{ name: 'Attack', button: 'Left', cps: 10, hotkey: 'F6', mode: 'Toggle' },
+             { name: 'Place blocks', button: 'Right', cps: 5, hotkey: 'F7', mode: 'Hold' }] },
+  { name: 'Cookie Clicker', exe: 'Cookie Clicker.exe', icon: 'ti-cookie', enabled: true,
+    clicks: [{ name: 'Cookie', button: 'Left', cps: 50, hotkey: 'F6', mode: 'Toggle' }] },
+  { name: 'Roblox', exe: 'RobloxPlayerBeta.exe', icon: 'ti-device-gamepad-2', enabled: false,
+    clicks: [{ name: 'Fish', button: 'Right', cps: 1, hotkey: 'F8', mode: 'Toggle' },
+             { name: 'Collect', button: 'Left', cps: 4, hotkey: 'F9', mode: 'Toggle' }] }
+];
+profiles.forEach(p => p.clicks.forEach(c => { c.count = 0; c.running = false; }));
+
+const BUTTON_ICON = {
+  Left: '<i class="ti ti-mouse" aria-hidden="true"></i>',
+  Middle: '<i class="ti ti-mouse-2" aria-hidden="true"></i>',
+  Right: '<i class="ti ti-mouse" aria-hidden="true" style="transform:scaleX(-1)"></i>',
+  Double: '<i class="ti ti-click" aria-hidden="true"></i>'
+};
+const GAME_KEYS = ['E', 'W', 'A', 'S', 'D', 'Q', 'Space', 'Shift'];
+const KEY_NAMES = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Escape: 'Esc', ' ': 'Space' };
+
+let focusedGame = null;   // index of the simulated focused game, or null for any other window
+let masterOn = true;
+let masterHotkey = 'Ctrl+Alt+F6';
+let editIndex = 0;        // profile shown in the Click tab
+let selected = 0;         // click selected in the editor
+let total = 0;
+let startedAt = 0;
+let recording = null;     // hotkey chip currently waiting for a key
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+
+const profileOptions = profiles.map((p, i) => '<option value="' + i + '">' + p.name + (p.builtin ? ' (default)' : '') + '</option>').join('');
+$('editProfile').innerHTML = profileOptions;
+$('hotkeyProfile').innerHTML = profileOptions;
+
+// Rule R1 from docs/specification.md
+function activeProfile() {
+  if (!masterOn) return null;
+  if (focusedGame !== null && profiles[focusedGame].enabled) return focusedGame;
+  return profiles[0].enabled ? 0 : null;
+}
+
+function runningClicks() {
+  const list = [];
+  profiles.forEach(p => p.clicks.forEach(c => { if (c.running) list.push(c); }));
+  return list;
+}
+
+function schedule(c) {
+  return setInterval(() => { c.count++; total++; updateCounters(); }, Math.round(1000 / c.cps));
+}
+function startClick(c) {
+  if (c.running || !masterOn) return;
+  if (!runningClicks().length) startedAt = Date.now();
+  c.running = true; c.timer = schedule(c); renderAll();
+}
+function stopClick(c) {
+  if (!c.running) return;
+  clearInterval(c.timer); c.running = false; renderAll();
+}
+function stopAll() {
+  profiles.forEach(p => p.clicks.forEach(c => { if (c.running) { clearInterval(c.timer); c.running = false; } }));
+  renderAll();
+}
+function setMaster(on) {
+  masterOn = on;
+  if (!on) stopAll();
+  $('master').classList.toggle('on', on);
+  $('masterLabel').textContent = on ? 'On' : 'Off';
+  $('banner').style.display = on ? 'none' : 'flex';
+  followActiveProfile(); renderAll(); renderEditor();
+}
+
+function updateCounters() {
+  $('totalCount').textContent = fmt(total);
+  profiles[editIndex].clicks.forEach((c, i) => { const el = $('count' + i); if (el) el.textContent = fmt(c.count); });
+  if (runningClicks().length) {
+    const s = (Date.now() - startedAt) / 1000;
+    $('elapsed').textContent = Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  }
+}
+
+function renderClickList() {
+  const list = profiles[editIndex].clicks;
+  $('clickList').innerHTML = list.map((c, i) =>
+    '<div class="ck' + (i === selected ? ' sel' : '') + (c.running ? ' run' : '') + '" data-index="' + i + '">' +
+      '<div class="ic">' + BUTTON_ICON[c.button] + '</div>' +
+      '<div style="flex:1;min-width:0"><p style="margin:0;font-size:13px;font-weight:500">' + c.name + '</p>' +
+      '<p style="margin:2px 0 0;font-size:12px;color:var(--text-muted)">' + c.button + ' · ' + c.cps + '/s · ' + c.mode.toLowerCase() + '</p></div>' +
+      '<span id="count' + i + '" style="font-family:var(--font-mono);font-size:13px;color:var(--text-secondary);min-width:40px;text-align:right">' + fmt(c.count) + '</span>' +
+      '<span class="kc">' + c.hotkey + '</span>' +
+      '<button class="pb' + (c.running ? ' on' : '') + '" data-play="' + i + '" aria-label="Start">' +
+        (c.running ? '<i class="ti ti-player-pause" aria-hidden="true"></i>' : '<i class="ti ti-player-play" aria-hidden="true"></i>') +
+      '</button></div>').join('');
+  document.querySelectorAll('#clickList .ck').forEach(row => row.onclick = () => { selected = +row.dataset.index; renderClickList(); renderEditor(); });
+  document.querySelectorAll('#clickList .pb').forEach(btn => btn.onclick = e => {
+    e.stopPropagation();
+    const c = profiles[editIndex].clicks[+btn.dataset.play];
+    c.running ? stopClick(c) : startClick(c);
+  });
+}
+
+function renderEditor() {
+  const c = profiles[editIndex].clicks[selected];
+  if (!c) return;
+  $('editName').value = c.name;
+  document.querySelectorAll('#editButton .card').forEach(x => x.classList.toggle('on', x.dataset.button === c.button));
+  $('speed').value = c.cps;
+  $('cpsValue').textContent = c.cps;
+  $('intervalValue').textContent = Math.round(1000 / c.cps);
+  $('editHotkey').textContent = c.hotkey;
+  $('editMode').value = c.mode;
+}
+
+function renderHero() {
+  const n = runningClicks().length, go = $('go'), status = $('status');
+  $('activeCount').textContent = n;
+  if (!masterOn) {
+    go.innerHTML = '<i class="ti ti-power" aria-hidden="true"></i>';
+    go.style.background = 'var(--bg-neutral)'; go.style.color = 'var(--text-muted)';
+    status.textContent = 'Off'; status.style.color = 'var(--text-secondary)';
+  } else if (n) {
+    go.innerHTML = '<i class="ti ti-player-stop" aria-hidden="true"></i>';
+    go.style.background = 'var(--fill-danger)'; go.style.color = 'var(--on-danger)';
+    status.textContent = n === 1 ? '1 click running' : n + ' clicks running'; status.style.color = 'var(--text-success)';
+  } else {
+    go.innerHTML = '<i class="ti ti-player-play" aria-hidden="true"></i>';
+    go.style.background = 'var(--fill-primary)'; go.style.color = 'var(--on-primary)';
+    status.textContent = 'Ready'; status.style.color = 'var(--text-primary)';
+  }
+  const chip = $('detected'), p = activeProfile();
+  const keys = list => list.map(c => c.hotkey).join(' and ');
+  if (!masterOn) {
+    chip.className = 'chip dn';
+    chip.innerHTML = '<i class="ti ti-power" aria-hidden="true"></i>Hotkeys released · ' + masterHotkey + ' to turn on';
+  } else if (p === null) {
+    chip.className = 'chip off';
+    chip.innerHTML = '<i class="ti ti-zzz" aria-hidden="true"></i>' + (focusedGame !== null ? profiles[focusedGame].name + ' and General are off' : 'General profile is off') + ' · no hotkeys';
+  } else if (profiles[p].builtin) {
+    chip.className = 'chip acc';
+    chip.innerHTML = '<i class="ti ti-world" aria-hidden="true"></i>General profile · ' + keys(profiles[0].clicks) + ' live' + (focusedGame !== null ? ' (' + profiles[focusedGame].name + ' is off)' : '');
+  } else {
+    chip.className = 'chip ok';
+    chip.innerHTML = '<i class="ti ti-device-gamepad-2" aria-hidden="true"></i>' + profiles[p].name + ' detected · ' + keys(profiles[p].clicks) + ' live';
+  }
+  $('sideProfile').textContent = p === null ? 'None' : profiles[p].name;
+}
+
+function renderProfiles() {
+  const p = activeProfile();
+  $('profileList').innerHTML = profiles.map((g, i) => {
+    const badge = !g.enabled ? '<span class="chip off">Off</span>'
+      : p === i ? '<span class="chip ok"><i class="ti ti-check" aria-hidden="true"></i>In use</span>'
+      : '<span class="chip off">' + (g.builtin ? 'Fallback' : 'Waiting') + '</span>';
+    return '<div class="pf' + (p === i ? ' live' : '') + (g.enabled ? '' : ' dis') + '">' +
+      '<div class="ic"><i class="ti ' + g.icon + '" aria-hidden="true"></i></div>' +
+      '<div style="flex:1;min-width:0"><p style="margin:0;font-size:13px;font-weight:500;color:' + (g.enabled ? 'var(--text-primary)' : 'var(--text-secondary)') + '">' + g.name + ' ' +
+        (g.builtin ? '<span class="chip acc" style="padding:1px 8px">Default</span>' : '<span class="exe">' + g.exe + '</span>') + '</p>' +
+      '<p style="margin:4px 0 0;font-size:12px;color:var(--text-muted)">' + (g.builtin ? 'Any window without its own profile · ' : '') +
+        g.clicks.map(c => c.name + ' (' + c.button.toLowerCase() + ', ' + c.hotkey + ')').join(' · ') + '</p></div>' +
+      badge + '<div class="sw' + (g.enabled ? ' on' : '') + '" data-profile="' + i + '" role="switch" aria-label="Enable ' + g.name + ' profile"></div></div>';
+  }).join('');
+  document.querySelectorAll('[data-profile]').forEach(sw => sw.onclick = () => {
+    const g = profiles[+sw.dataset.profile];
+    g.enabled = !g.enabled;
+    if (!g.enabled) g.clicks.forEach(c => { if (c.running) { clearInterval(c.timer); c.running = false; } });
+    followActiveProfile(); renderAll(); renderEditor();
+  });
+}
+
+function renderHotkeys() {
+  const pi = $('hotkeyProfile').value, g = profiles[+pi];
+  $('hotkeyList').innerHTML = g.clicks.map((c, i) =>
+    '<div class="opt"' + (i === 0 ? ' style="border-top:none"' : '') + '><div style="display:flex;align-items:center;gap:12px">' +
+      '<div class="ic" style="width:30px;height:30px;font-size:16px">' + BUTTON_ICON[c.button] + '</div>' +
+      '<div><p>' + c.name + '</p><small>' + c.button + ' · ' + c.mode.toLowerCase() + '</small></div></div>' +
+      '<span class="kc rk" data-target="click" data-profile-index="' + pi + '" data-click-index="' + i + '">' + c.hotkey + '</span></div>').join('');
+  bindHotkeyChips();
+}
+
+function renderAll() { renderClickList(); renderHero(); renderProfiles(); renderHotkeys(); }
+
+function bindHotkeyChips() {
+  document.querySelectorAll('.rk').forEach(chip => chip.onclick = e => {
+    e.stopPropagation();
+    if (recording) { recording.classList.remove('rec'); recording.textContent = recording.dataset.previous; }
+    recording = chip;
+    chip.dataset.previous = chip.textContent;
+    chip.classList.add('rec');
+    chip.textContent = 'Press…';
+  });
+}
+
+function keyName(e) {
+  const parts = [];
+  if (e.ctrlKey) parts.push('Ctrl');
+  if (e.shiftKey) parts.push('Shift');
+  if (e.altKey) parts.push('Alt');
+  parts.push(KEY_NAMES[e.key] || (e.key.length === 1 ? e.key.toUpperCase() : e.key));
+  return parts.join('+');
+}
+
+document.addEventListener('keydown', e => {
+  if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+  const key = keyName(e);
+  if (recording) {
+    e.preventDefault();
+    let c = null;
+    if (recording.dataset.target === 'master') masterHotkey = key;
+    else if (recording.dataset.target === 'selected') c = profiles[editIndex].clicks[selected];
+    else if (recording.dataset.target === 'click') c = profiles[+recording.dataset.profileIndex].clicks[+recording.dataset.clickIndex];
+    recording.classList.remove('rec');
+    recording.textContent = key;
+    if (c) {
+      c.hotkey = key;
+      $('conflictWarning').textContent = GAME_KEYS.includes(key) ? 'Heads up: the game uses ' + key + ', so it may conflict.' : '';
+    }
+    recording = null; renderAll(); renderEditor();
+    return;
+  }
+  if (key === masterHotkey) { e.preventDefault(); setMaster(!masterOn); return; }
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  if (key === 'Esc') { stopAll(); return; }
+  const p = activeProfile();
+  if (p === null || e.repeat) return;
+  const c = profiles[p].clicks.find(x => x.hotkey === key);
+  if (!c) return;
+  e.preventDefault();
+  if (c.mode === 'Hold') startClick(c); else c.running ? stopClick(c) : startClick(c);
+});
+document.addEventListener('keyup', e => {
+  const p = activeProfile();
+  if (p === null || recording) return;
+  const c = profiles[p].clicks.find(x => x.hotkey === keyName(e) && x.mode === 'Hold');
+  if (c) stopClick(c);
+});
+
+function followActiveProfile() {
+  const p = activeProfile();
+  if (p !== null) { editIndex = p; selected = 0; $('editProfile').value = editIndex; $('hotkeyProfile').value = editIndex; }
+}
+
+$('master').onclick = () => setMaster(!masterOn);
+$('turnOn').onclick = () => setMaster(true);
+$('sim').onchange = e => {
+  stopAll();
+  focusedGame = e.target.value === '' ? null : +e.target.value;
+  followActiveProfile(); renderAll(); renderEditor();
+};
+$('theme').onchange = e => {
+  if (e.target.value) document.documentElement.dataset.theme = e.target.value;
+  else delete document.documentElement.dataset.theme;
+};
+$('editProfile').onchange = e => { editIndex = +e.target.value; selected = 0; renderClickList(); renderEditor(); };
+$('hotkeyProfile').onchange = renderHotkeys;
+$('addClick').onclick = () => {
+  const list = profiles[editIndex].clicks;
+  list.push({ name: 'Click ' + (list.length + 1), button: 'Left', cps: 10, hotkey: 'None', mode: 'Toggle', count: 0, running: false });
+  selected = list.length - 1; renderAll(); renderEditor();
+};
+$('removeClick').onclick = () => {
+  const list = profiles[editIndex].clicks;
+  if (list.length < 2) return;
+  stopClick(list[selected]); list.splice(selected, 1); selected = 0; renderAll(); renderEditor();
+};
+$('editName').oninput = e => { profiles[editIndex].clicks[selected].name = e.target.value || 'Untitled'; renderClickList(); renderProfiles(); renderHotkeys(); };
+document.querySelectorAll('#editButton .card').forEach(card => card.onclick = () => {
+  profiles[editIndex].clicks[selected].button = card.dataset.button; renderEditor(); renderAll();
+});
+$('speed').oninput = e => {
+  const c = profiles[editIndex].clicks[selected];
+  c.cps = +e.target.value;
+  $('cpsValue').textContent = c.cps;
+  $('intervalValue').textContent = Math.round(1000 / c.cps);
+  if (c.running) { clearInterval(c.timer); c.timer = schedule(c); }
+  renderClickList(); renderProfiles();
+};
+$('editMode').onchange = e => { profiles[editIndex].clicks[selected].mode = e.target.value; renderAll(); };
+$('go').onclick = () => {
+  if (!masterOn) { setMaster(true); return; }
+  if (runningClicks().length) stopAll(); else profiles[editIndex].clicks.forEach(startClick);
+};
+document.querySelectorAll('[data-switch]').forEach(sw => sw.onclick = () => sw.classList.toggle('on'));
+
+const panes = document.querySelectorAll('.pane');
+function showTab(id) { panes.forEach(p => p.style.display = p.id === id ? 'block' : 'none'); }
+document.querySelectorAll('#nav .nav').forEach(item => item.onclick = () => {
+  document.querySelectorAll('#nav .nav').forEach(x => x.classList.remove('on'));
+  item.classList.add('on');
+  showTab(item.dataset.tab);
+});
+
+renderAll(); renderEditor(); showTab('tabClick');
+</script>
+</body>
+</html>
