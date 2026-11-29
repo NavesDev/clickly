@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/NavesDev/clickly/compare/v1.0.0...v1.0.1) (2026-11-29)
+
+
+### Correções
+
+* ship WebView2Loader.dll inside the compiled executables ([fddbda4](https://github.com/NavesDev/clickly/commit/fddbda46f3c691db59f751871923b9fb49709ead))
+* ship WebView2Loader.dll inside the compiled executables ([31a26b3](https://github.com/NavesDev/clickly/commit/31a26b3a83779ee10d45dfe54fe6540d7f7a807d))
+
 ## 1.0.0 (2026-11-29)
 
 
