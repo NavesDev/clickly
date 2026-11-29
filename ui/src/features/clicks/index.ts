@@ -1,0 +1,1 @@
+export { ClickTab } from './ClickTab';

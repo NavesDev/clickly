@@ -1,0 +1,20 @@
+.editor {
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-top: 6px;
+}
+.header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.name { flex: 1; min-width: 0; }
+.link {
+  color: var(--text-accent);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+}
+.link:hover { text-decoration: underline; }
+.picking { color: var(--text-accent); }
+.stopAfter { width: 90px; text-align: right; }
+.controls { display: flex; align-items: center; gap: 10px; }

@@ -1,0 +1,152 @@
+/* Design system primitives, matching the approved mockup. */
+
+/* Button */
+.button {
+  background: transparent;
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 0 12px;
+  height: 32px;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.button:hover:not(:disabled) { background: var(--bg-neutral); }
+.button:disabled { opacity: .5; cursor: default; }
+.danger { color: var(--text-danger); }
+.iconOnly { width: 32px; padding: 0; }
+.ghost { border-color: transparent; }
+
+/* Switch */
+.switch {
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--border-strong);
+  position: relative;
+  cursor: pointer;
+  flex: none;
+  border: 0;
+  padding: 0;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: left .15s;
+}
+.switch[aria-checked="true"] { background: var(--fill-accent); }
+.switch[aria-checked="true"]::after { left: 18px; }
+.switch.success[aria-checked="true"] { background: var(--fill-success); }
+
+/* Chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.chip-success { background: var(--bg-success); color: var(--text-success); }
+.chip-neutral { background: var(--bg-neutral); color: var(--text-muted); }
+.chip-accent { background: var(--bg-accent); color: var(--text-accent); }
+.chip-danger { background: var(--bg-danger); color: var(--text-danger); }
+.chipSmall { padding: 1px 8px; }
+
+/* Card (selectable choice) */
+.card {
+  flex: 1;
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 12px 8px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.card i { font-size: 20px; }
+.card[aria-checked="true"] {
+  border: 2px solid var(--border-accent);
+  color: var(--text-accent);
+  background: var(--bg-accent);
+}
+
+/* Select and inputs */
+.select, .input {
+  background: var(--surface);
+  border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius);
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.input { height: 34px; }
+
+/* Keycap */
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0.5px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--surface);
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+button.keycap { cursor: pointer; min-width: 64px; }
+button.keycap:hover { border-color: var(--border-accent); }
+.keycap.active {
+  border-color: var(--border-accent);
+  color: var(--text-accent);
+  background: var(--bg-accent);
+}
+
+/* Option row: label on the left, control on the right */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 0.5px solid var(--border);
+}
+.row:first-of-type.flushFirst, .flush { border-top: none; }
+.rowLabel { font-size: 13px; margin: 0; }
+.rowHint { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* Icon tile */
+.iconTile {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius);
+  background: var(--bg-neutral);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--text-secondary);
+  flex: none;
+}
+.iconTileSmall { width: 30px; height: 30px; font-size: 16px; }
