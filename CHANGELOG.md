@@ -1,0 +1,22 @@
+# Changelog
+
+## 1.0.0 (2026-11-29)
+
+
+### Novidades
+
+* add Clickly app, installer and automated releases ([cb421dc](https://github.com/NavesDev/clickly/commit/cb421dcc1b0361389ebbd8c30e95cbe69fbc92e4))
+* add the AutoHotkey core ([c0e533f](https://github.com/NavesDev/clickly/commit/c0e533f0174c434d2fb97e71044cdc14562b5723))
+* add the ClicklySetup installer ([18e175a](https://github.com/NavesDev/clickly/commit/18e175ae8703ec7ac5909d9ab545be5101991bbb))
+* add the React + TypeScript UI ([e3f3117](https://github.com/NavesDev/clickly/commit/e3f3117a5d33433275e91fc236fc725defb332bd))
+
+
+### Documentação
+
+* design the installer (D11) and add its mockup ([fae560a](https://github.com/NavesDev/clickly/commit/fae560abc2f6b150ed3064f49bb8a1fda97c8e90))
+* document development and the installer in the README ([c7931fc](https://github.com/NavesDev/clickly/commit/c7931fc6bb9a2ced2766b53bf6cf241da3a91f6c))
+
+
+### CI
+
+* automate releases with release-please ([2aa7092](https://github.com/NavesDev/clickly/commit/2aa7092779694e83f13650099341cff3383097ab))
