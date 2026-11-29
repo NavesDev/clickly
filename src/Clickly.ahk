@@ -49,24 +49,26 @@ Main() {
     if args.Has("--set-startup=on") || args.Has("--set-startup=off")
         ExitApp(ApplyStartup(args.Has("--set-startup=on")))
 
+    ; AHK names are case-insensitive: a local named after a class (state, bridge, tray) would hide
+    ; that class inside this function and fail with UnsetError. Hence the "app" prefixes.
     files := AppFiles(args.Has("--dev"))
-    state := State(Config.Load(Config.DefaultPath()), CLICKLY_VERSION)
-    engine := ClickEngine(state)
-    hotkeys := HotkeyManager(state)
-    state.Attach(engine, hotkeys)
-    saver := ConfigSaver(Config.DefaultPath(), state)
-    focus := FocusWatcher(state)
+    appState := State(Config.Load(Config.DefaultPath()), CLICKLY_VERSION)
+    engine := ClickEngine(appState)
+    hotkeys := HotkeyManager(appState)
+    appState.Attach(engine, hotkeys)
+    saver := ConfigSaver(Config.DefaultPath(), appState)
+    focus := FocusWatcher(appState)
     window := MainWindow(files.ui, args.Has("--dev") ? "http://localhost:5173" : "", files.loader)
-    bridge := Bridge(state, window)
-    tray := Tray(state, window, files.iconOn, files.iconOff)
-    state.Subscribe((info) => info.settings.Has("startWithWindows") && Startup.Apply(state.settings.startWithWindows))
+    appBridge := Bridge(appState, window)
+    appTray := Tray(appState, window, files.iconOn, files.iconOff)
+    appState.Subscribe((info) => info.settings.Has("startWithWindows") && Startup.Apply(appState.settings.startWithWindows))
 
     ; Keep everything alive, and release held buttons on every exit path.
-    global App := { state: state, engine: engine, hotkeys: hotkeys, saver: saver, focus: focus,
-        window: window, bridge: bridge, tray: tray }
+    global App := { state: appState, engine: engine, hotkeys: hotkeys, saver: saver, focus: focus,
+        window: window, bridge: appBridge, tray: appTray }
     OnExit(OnAppExit)
 
-    if !(args.Has("--startup") && state.settings.minimizeToTray)
+    if !(args.Has("--startup") && appState.settings.minimizeToTray)
         window.Show()
 }
 
@@ -101,10 +103,10 @@ AppFiles(dev) {
 ApplyStartup(enabled) {
     try {
         path := Config.DefaultPath()
-        state := State(Config.Load(path), CLICKLY_VERSION)
-        state.SetSetting("startWithWindows", enabled)
+        appState := State(Config.Load(path), CLICKLY_VERSION)
+        appState.SetSetting("startWithWindows", enabled)
         Startup.Apply(enabled)
-        Config.Save(path, state)
+        Config.Save(path, appState)
         return 0
     } catch {
         return 1

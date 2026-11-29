@@ -35,7 +35,8 @@ Main() {
     args := ParseArgs()
     uninstall := args.Has("--uninstall")
     work := A_Temp "\ClicklySetup"
-    installer := Installer()
+    ; AHK names are case-insensitive: a local "installer" would hide the Installer class (UnsetError).
+    inst := Installer()
 
     ; Uninstalling deletes ClicklySetup.exe from the install folder, which can't happen while it runs
     ; from there. So it copies itself to %TEMP%, runs the copy, and the copy deletes itself at the end.
@@ -54,7 +55,7 @@ Main() {
     setupExe := A_IsCompiled ? A_ScriptFullPath : ""
 
     if args.Has("--silent")
-        ExitApp(RunSilent(installer, uninstall, payload, version, setupExe))
+        ExitApp(RunSilent(inst, uninstall, payload, version, setupExe))
 
     if !WebView2Check.Ensure()
         ExitApp(1)
@@ -66,10 +67,10 @@ Main() {
         devUrl: dev ? "http://localhost:5175/setup.html" : "",
         dataDir: work "\WebView2", loaderDll: WebViewWindow.LoaderDll(work)
     })
-    bridge := SetupBridge(installer, window, {
+    bridge := SetupBridge(inst, window, {
         version: version, mode: uninstall ? "uninstall" : "install", payload: payload, setupExe: setupExe
     })
-    global Setup := { installer: installer, window: window, bridge: bridge }
+    global Setup := { installer: inst, window: window, bridge: bridge }
     window.Show()
 }
 
