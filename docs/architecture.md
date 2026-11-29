@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status: proposal, under discussion.** Decisions marked ❓ still need to be confirmed.
+> **Status: accepted** (2026-11-29). D1, D6, and D8 were confirmed after review.
 
 Expected behavior lives in [specification.md](specification.md). This document explains how Clickly is built to meet it.
 
@@ -28,13 +28,13 @@ Expected behavior lives in [specification.md](specification.md). This document e
 
 ## Decisions
 
-### D1. HTML UI inside WebView2 ❓
+### D1. HTML UI inside WebView2
 
-**Proposal:** the window is a borderless AutoHotkey `Gui` filled by a WebView2 control, the same engine as Microsoft Edge. The UI is HTML, CSS, and JavaScript, built directly from the [mockup](mockup/index.html).
+**Decision:** the window is a borderless AutoHotkey `Gui` filled by a WebView2 control, the same engine as Microsoft Edge. The UI is HTML, CSS, and JavaScript, built directly from the [mockup](mockup/index.html).
 
 | Option | Pros | Cons |
 |---|---|---|
-| **WebView2** (proposed) | Looks exactly like the mockup, easy light and dark themes, the mockup becomes code | Depends on the WebView2 Runtime (ships with Windows 11) and a third-party library; uses more memory (~60–100 MB) |
+| **WebView2** (chosen) | Looks exactly like the mockup, easy light and dark themes, the mockup becomes code | Depends on the WebView2 Runtime (ships with Windows 11) and a third-party library; uses more memory (~60–100 MB) |
 | Native AHK `Gui` | Lightweight, no dependencies | Can't reproduce the mockup: no rounded corners, switches, or cards, and dark theme support is limited |
 | Electron or Tauri + AHK | Rich UI | Two processes and two runtimes, heavy installer |
 
@@ -84,9 +84,9 @@ Windows `SetTimer` has a resolution of about 15.6 ms. With one timer per click, 
 
 The `HotIf` callbacks still check the foreground window when a key is pressed, so a hotkey never fires in the wrong window, even if an event is missed.
 
-### D6. JSON configuration ❓
+### D6. JSON configuration in AppData
 
-- **Proposed location:** `%APPDATA%\Clickly\config.json`. Optional portable mode: if a `config.json` sits next to the `.exe`, that one is used instead.
+- **Location:** `%APPDATA%\Clickly\config.json`. There is no portable mode; a single location keeps loading and support simple.
 - The file carries a `schemaVersion` field, and `Config.ahk` migrates older versions.
 - Writes are atomic: write to a `.tmp` file, then rename it, so a power cut can't corrupt the config.
 - JSON parsing uses `JSON.ahk` (also from ahk2_lib, license to be checked) or a small in-house parser.
@@ -120,7 +120,7 @@ Hotkeys are stored in AutoHotkey syntax (`^!F6`) and converted to the display fo
 
 A shortcut to the `.exe` in the user's `shell:startup` folder. No registry changes and no admin rights needed.
 
-### D8. Ship as a compiled .exe ❓
+### D8. Ship as a compiled .exe
 
 - **Ahk2Exe** produces a single `Clickly.exe`. The UI files are embedded as resources and served to WebView2 from memory or a temp folder.
 - End users **don't need to install AutoHotkey**.
@@ -178,7 +178,7 @@ clickly/
 
 ## Next steps
 
-1. Confirm D1, D6, and D8.
+1. Vendor `WebView2.ahk` and `JSON.ahk` into `lib/` after checking their licenses.
 2. Proof of concept: a WebView2 window showing the mockup and exchanging one message with AHK.
 3. Core: `State` + `Config` + tests for rule R1.
 4. `ClickEngine` + `HotkeyManager` + `FocusWatcher`.
