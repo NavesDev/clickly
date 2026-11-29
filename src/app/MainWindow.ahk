@@ -7,13 +7,14 @@ class MainWindow extends WebViewWindow {
     static HEIGHT := 720
 
     ; uiFolder: a folder with index.html (ui/dist). devUrl: e.g. http://localhost:5173 for `npm run dev`.
-    __New(uiFolder, devUrl := "") {
+    ; loaderDll: WebView2Loader.dll, from WebViewWindow.LoaderDll.
+    __New(uiFolder, devUrl := "", loaderDll := "WebView2Loader.dll") {
         this.pinned := false
         super.__New({
             title: "Clickly", width: MainWindow.WIDTH, height: MainWindow.HEIGHT,
             resizable: true, minWidth: 640, minHeight: 520,
             host: MainWindow.HOST, uiFolder: uiFolder, devUrl: devUrl,
-            dataDir: EnvGet("LOCALAPPDATA") "\Clickly\WebView2"
+            dataDir: EnvGet("LOCALAPPDATA") "\Clickly\WebView2", loaderDll: loaderDll
         })
     }
 

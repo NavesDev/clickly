@@ -26,6 +26,7 @@ ProcessSetPriority("AboveNormal")
 #Include core\HotkeyManager.ahk
 #Include core\FocusWatcher.ahk
 #Include core\Config.ahk
+#Include common\WebView2Check.ahk
 #Include common\WebViewWindow.ahk
 #Include common\Resources.ahk
 #Include app\MainWindow.ahk
@@ -55,7 +56,7 @@ Main() {
     state.Attach(engine, hotkeys)
     saver := ConfigSaver(Config.DefaultPath(), state)
     focus := FocusWatcher(state)
-    window := MainWindow(files.ui, args.Has("--dev") ? "http://localhost:5173" : "")
+    window := MainWindow(files.ui, args.Has("--dev") ? "http://localhost:5173" : "", files.loader)
     bridge := Bridge(state, window)
     tray := Tray(state, window, files.iconOn, files.iconOff)
     state.Subscribe((info) => info.settings.Has("startWithWindows") && Startup.Apply(state.settings.startWithWindows))
@@ -86,12 +87,14 @@ AppFiles(dev) {
             MsgBox("The UI isn't built yet. Run this in the ui folder:`n`n    npm install`n    npm run build", "Clickly", "Icon!")
             ExitApp(1)
         }
-        return { ui: ui, iconOn: root "\build\icons\clickly.ico", iconOff: root "\build\icons\clickly-off.ico" }
+        return { ui: ui, iconOn: root "\build\icons\clickly.ico", iconOff: root "\build\icons\clickly-off.ico",
+            loader: WebViewWindow.LoaderDll(root) }
     }
     dir := EnvGet("LOCALAPPDATA") "\Clickly\app\" CLICKLY_VERSION
     if !FileExist(dir "\ui\index.html")
         Resources.ExtractAll(CLICKLY_RESOURCES, dir)
-    return { ui: dir "\ui", iconOn: dir "\icons\clickly.ico", iconOff: dir "\icons\clickly-off.ico" }
+    return { ui: dir "\ui", iconOn: dir "\icons\clickly.ico", iconOff: dir "\icons\clickly-off.ico",
+        loader: WebViewWindow.LoaderDll(dir) }
 }
 
 ; Returns the exit code: 0 when saved.

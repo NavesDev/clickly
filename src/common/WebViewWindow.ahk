@@ -13,6 +13,7 @@ class WebViewWindow {
     ;   uiFolder, page           folder with the built UI and the page to open in it (default index.html)
     ;   devUrl                   full URL of a Vite dev server page; used instead of uiFolder
     ;   dataDir                  WebView2 user data folder
+;   loaderDll                path of WebView2Loader.dll (see WebViewWindow.LoaderDll)
     __New(options) {
         o := options
         this.OnMessage := ""              ; fn(text), set by a bridge; text is the message as JSON
@@ -28,11 +29,21 @@ class WebViewWindow {
         this.gui.OnEvent("Close", (*) => (this.OnCloseRequest ? this.OnCloseRequest.Call() : ExitApp()))
         this.gui.Show(Format("w{} h{} Hide", o.width, o.height))
 
+        loader := WebViewWindow.Opt(o, "loaderDll", "WebView2Loader.dll")
         try {
-            this.wvc := WebView2.CreateControllerAsync(this.gui.Hwnd, , o.dataDir).await2()
+            this.wvc := WebView2.CreateControllerAsync(this.gui.Hwnd, , o.dataDir, , loader).await2()
         } catch as e {
-            WebViewWindow.WebView2Missing(e, o.title)
-            ExitApp(1)
+            ; Runtime missing (e.g. removed after Clickly was installed): install it here and retry once.
+            if WebView2Check.IsInstalled() || !WebView2Check.Ensure(o.title) {
+                WebViewWindow.StartFailed(e, o.title)
+                ExitApp(1)
+            }
+            try {
+                this.wvc := WebView2.CreateControllerAsync(this.gui.Hwnd, , o.dataDir, , loader).await2()
+            } catch as e {
+                WebViewWindow.StartFailed(e, o.title)
+                ExitApp(1)
+            }
         }
         this.wv := this.wvc.CoreWebView2
         devUrl := WebViewWindow.Opt(o, "devUrl", "")
@@ -87,11 +98,30 @@ class WebViewWindow {
         PostMessage(0xA1, 2, 0, , "ahk_id " this.gui.Hwnd)   ; WM_NCLBUTTONDOWN, HTCAPTION
     }
 
-    static WebView2Missing(e, title) {
-        r := MsgBox(title " needs the Microsoft WebView2 Runtime, which isn't installed.`n`n"
-            . "Open Microsoft's download page now?`n`n(" e.Message ")", title, "YesNo Icon!")
-        if r = "Yes"
-            Run(WebViewWindow.WEBVIEW2_DOWNLOAD)
+    ; WebView2Loader.dll for this process. From source, WebView2.ahk finds lib\WebView2\<bits>bit by
+    ; itself. A compiled .exe has no lib folder next to it, so the DLL is embedded by build\build.ps1
+    ; (resource "webview2/WebView2Loader.dll") and unpacked into dir the first time.
+    static LoaderDll(dir) {
+        if !A_IsCompiled
+            return "WebView2Loader.dll"
+        path := dir "\WebView2Loader.dll"
+        if !FileExist(path)
+            Resources.Extract(WebViewWindow.LOADER_RESOURCE, path)
+        return path
+    }
+    static LOADER_RESOURCE := "webview2/WebView2Loader.dll"
+
+    ; Only reached when the runtime is installed (or the user declined to install it), so this is a
+    ; real start-up error: show it instead of claiming WebView2 is missing.
+    static StartFailed(e, title) {
+        if !WebView2Check.IsInstalled() {
+            r := MsgBox(title " needs the Microsoft WebView2 Runtime, which isn't installed.`n`n"
+                . "Open Microsoft's download page now?", title, "YesNo Icon!")
+            if r = "Yes"
+                Run(WebViewWindow.WEBVIEW2_DOWNLOAD)
+            return
+        }
+        MsgBox(title " couldn't open its window.`n`n" e.Message, title, "Iconx")
     }
 
     ; Avoids a white flash before the page paints in dark mode.
