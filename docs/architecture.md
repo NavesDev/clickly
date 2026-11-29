@@ -214,24 +214,83 @@ clickly/
    └─ mockup/index.html
 ```
 
-Each feature folder follows the same shape:
+### Inside a feature
+
+Every feature follows the same shape; only its size changes. `clicks` is the largest:
 
 ```
 features/clicks/
-├─ index.ts                  public API: export { ClickTab } and anything other features may use
-├─ ClickTab.tsx
+├─ index.ts                  public API: the only file other code may import from
+├─ ClickTab.tsx              the tab's root component: composes parts, no logic of its own
 ├─ components/
-│  ├─ ClickList.tsx
-│  ├─ ClickRow.tsx
+│  ├─ ClickList.tsx          clicks of the profile being edited
+│  ├─ ClickRow.tsx           one row: icon, name, counter, hotkey, play button
 │  ├─ ClickRow.module.css
-│  ├─ ClickEditor.tsx
-│  ├─ ButtonPicker.tsx
-│  └─ SpeedSlider.tsx
+│  ├─ ClickEditor.tsx        editor for the selected click
+│  ├─ ClickEditor.module.css
+│  ├─ ButtonPicker.tsx       Left / Middle / Right / Double cards
+│  └─ SpeedSlider.tsx        clicks per second slider plus interval in ms
 ├─ hooks/
-│  └─ useClickCommands.ts    sends toggleClick, updateClick, addClick, removeClick
+│  ├─ useClicks.ts           read hook: selects this feature's data from app state
+│  └─ useClickCommands.ts    command hook: sends toggleClick, updateClick, addClick, removeClick
+├─ utils/
+│  └─ format.ts              pure functions, e.g. cps → "100 ms"
 └─ __tests__/
-   └─ ClickEditor.test.tsx
+   ├─ ClickEditor.test.tsx
+   └─ format.test.ts
 ```
+
+| Part | Role | Required |
+|---|---|---|
+| `index.ts` | Public API. Exports the tab component and anything another feature needs. | Yes |
+| `<Name>Tab.tsx` | Root component of a tab. Composes components and other features' exports. | Only for features that are tabs |
+| `components/` | Visual parts. Get data through props or this feature's hooks. Styles sit next to them as `.module.css`. | Yes |
+| `hooks/` | The feature's only link to the rest of the app (see below). | Yes |
+| `utils/` | Pure functions with no React, easy to unit test. | Only when needed |
+| `__tests__/` | Tests for the feature, run against the mock core. | Yes |
+
+**Hooks come in two kinds:**
+- **Read hooks** (`useClicks`, `useMaster`, ...) select what the feature needs from the app state:
+  ```ts
+  export function useClicks(profileId: string) {
+    return useAppState(s => s.profiles.find(p => p.id === profileId)?.clicks ?? []);
+  }
+  ```
+- **Command hooks** (`useClickCommands`, `useMasterCommands`, ...) send actions to the core:
+  ```ts
+  export function useClickCommands() {
+    return {
+      toggle: (clickId: string) => bridge.send({ type: 'toggleClick', clickId }),
+      update: (clickId: string, patch: Partial<Click>) => bridge.send({ type: 'updateClick', clickId, patch }),
+    };
+  }
+  ```
+
+Components never call `bridge` or the store directly; they always go through these hooks. When a message changes, only one file changes.
+
+**Smaller features use the same shape.** `master` has no tab, so it has no `MasterTab.tsx`; `app/TitleBar.tsx` places its components:
+
+```
+features/master/
+├─ index.ts                  exports MasterSwitch and DisabledBanner
+├─ components/
+│  ├─ MasterSwitch.tsx       "On/Off" switch in the title bar
+│  └─ DisabledBanner.tsx     "Clickly is off" banner
+├─ hooks/
+│  ├─ useMaster.ts           reads master.enabled and its hotkey
+│  └─ useMasterCommands.ts   setMaster(on)
+└─ __tests__/
+```
+
+### Where code belongs
+
+| If the code is... | It goes in | Example |
+|---|---|---|
+| Used only by one feature | That feature | `ClickEditor`, `ButtonPicker`, `format.ts` |
+| Owned by one feature but needed by another | The owner, exported through its `index.ts` | `HotkeyChip` lives in `hotkeys`, used by `clicks` |
+| Not owned by any feature | `shared/` | `Switch`, `Card`, `Button`, the bridge |
+| A type that mirrors the core's state or `config.json` | `shared/types` | `Click`, `Profile`, `Settings` |
+| A type used only inside one feature | That feature | Local props or form state |
 
 **Dependency rules:**
 - `src/core/` knows nothing about `src/app/` or `ui/`. `Bridge` and `Tray` talk to the core only through `State`'s public API. That keeps the core testable without a window.
