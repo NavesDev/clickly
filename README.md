@@ -36,6 +36,11 @@ A modern, open-source auto clicker for Windows, built with [AutoHotkey v2](https
 - [Architecture](docs/architecture.md): how it's built.
 - [Interactive mockup](docs/mockup/index.html): open it in a browser.
 
+## Download
+Get `ClicklySetup.exe` from the [latest release](https://github.com/NavesDev/clickly/releases/latest).
+Each release also has `ClicklySetup.exe.sha256` to check the download. What changed is in the
+[changelog](CHANGELOG.md).
+
 ## Requirements
 - Windows 10 or 11
 - [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (preinstalled on Windows 11)
@@ -70,6 +75,20 @@ The installer (`ClicklySetup.exe`) installs per user, without admin rights, and 
 
 > On Windows 11 with **Smart App Control** on, Windows blocks unsigned executables, including
 > `AutoHotkey64.exe` and unsigned `Clickly.exe` and `ClicklySetup.exe`. See the Risks table in the architecture.
+
+## Releases
+Releases are automated with [release-please](https://github.com/googleapis/release-please)
+(`.github/workflows/release.yml`):
+
+1. Commits to `main` follow [Conventional Commits](https://www.conventionalcommits.org/):
+   `feat:` makes a minor release, `fix:` a patch, `feat!:` or a `BREAKING CHANGE:` footer a major one.
+2. release-please keeps a `chore: release x.y.z` pull request open with the next version and the
+   `CHANGELOG.md` entry, and bumps the version in `src/Clickly.ahk`, `setup/ClicklySetup.ahk` and
+   `ui/package.json` (the lines marked `x-release-please`).
+3. Merging that pull request tags the release and publishes it on GitHub. A Windows job then builds
+   `ClicklySetup.exe` with `build\build.ps1` and attaches it, with its SHA-256, to the release.
+
+To rebuild the files of an existing release, run the **Release** workflow by hand with its tag.
 
 ## Disclaimer
 Online games with anti-cheat may ban accounts that use automated clicks. Check the game's rules before using Clickly.

@@ -1,0 +1,123 @@
+# Release pipeline
+#
+# 1. Every push to main runs release-please. It reads the Conventional Commits since the last
+#    release and keeps a "chore: release x.y.z" pull request open with the next version and the
+#    CHANGELOG.md entry.
+# 2. Merging that pull request makes release-please tag the commit and publish a GitHub Release.
+# 3. The build job then compiles Clickly.exe and ClicklySetup.exe on Windows and attaches the
+#    installer (plus its SHA-256) to that release, so it can be downloaded from the Releases page.
+#
+# To rebuild the files of an existing release, run this workflow by hand with its tag.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to rebuild and re-upload (for example v1.0.0)
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  AHK_VERSION: 2.0.32
+  AHK2EXE_VERSION: 1.1.37.02a2
+
+jobs:
+  release-please:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  build:
+    needs: release-please
+    if: >-
+      always() &&
+      (github.event_name == 'workflow_dispatch' ||
+       (needs.release-please.result == 'success' && needs.release-please.outputs.release_created == 'true'))
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || needs.release-please.outputs.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install UI dependencies and run tests
+        working-directory: ui
+        run: |
+          npm ci
+          npm test
+
+      - name: Install AutoHotkey v2 and Ahk2Exe
+        run: |
+          $ahk = Join-Path $env:RUNNER_TEMP 'ahk'
+          New-Item -ItemType Directory -Force "$ahk\Compiler" | Out-Null
+          $zip = Join-Path $env:RUNNER_TEMP 'ahk.zip'
+          Invoke-WebRequest "https://github.com/AutoHotkey/AutoHotkey/releases/download/v$env:AHK_VERSION/AutoHotkey_$env:AHK_VERSION.zip" -OutFile $zip
+          Expand-Archive $zip -DestinationPath $ahk -Force
+          $zip = Join-Path $env:RUNNER_TEMP 'ahk2exe.zip'
+          Invoke-WebRequest "https://github.com/AutoHotkey/Ahk2Exe/releases/download/Ahk2Exe$env:AHK2EXE_VERSION/Ahk2Exe$env:AHK2EXE_VERSION.zip" -OutFile $zip
+          Expand-Archive $zip -DestinationPath "$ahk\Compiler" -Force
+          foreach ($f in "$ahk\AutoHotkey64.exe", "$ahk\Compiler\Ahk2Exe.exe") {
+            if (-not (Test-Path $f)) { throw "$f not found after extracting" }
+          }
+          "AHK_DIR=$ahk" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build Clickly.exe and ClicklySetup.exe
+        run: |
+          ./build/build.ps1 `
+            -Ahk2Exe "$env:AHK_DIR\Compiler\Ahk2Exe.exe" `
+            -Base "$env:AHK_DIR\AutoHotkey64.exe"
+
+      - name: Check the built version matches the tag
+        run: |
+          $expected = [version]($env:TAG -replace '^v', '')
+          foreach ($exe in 'Clickly.exe', 'ClicklySetup.exe') {
+            $actual = [version](Get-Item "build/out/$exe").VersionInfo.FileVersion
+            if ($actual.Major -ne $expected.Major -or $actual.Minor -ne $expected.Minor -or $actual.Build -ne $expected.Build) {
+              throw "$exe is version $actual, but the tag is $env:TAG"
+            }
+          }
+
+      - name: Attach the installer to the release
+        run: |
+          gh release upload $env:TAG `
+            build/out/ClicklySetup.exe `
+            build/out/ClicklySetup.exe.sha256 `
+            --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clickly-${{ env.TAG }}
+          path: |
+            build/out/ClicklySetup.exe
+            build/out/ClicklySetup.exe.sha256
+            build/out/Clickly.exe
+            build/out/Clickly.exe.sha256
