@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clickly Setup mockup</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<!--
+  Clickly Setup mockup (proposal). Same design tokens as the app mockup (index.html).
+  Interactive prototype only: nothing is installed. Use the bar at the top to jump between screens.
+-->
+<style>
+:root{
+  --font-sans:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  --font-mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  --radius:8px;
+  --page:#f3f3f1;--surface:#ffffff;--bg-neutral:#f0efeb;
+  --text-primary:#1f1f1e;--text-secondary:#5f5e5a;--text-muted:#8a8984;
+  --border:rgba(0,0,0,.10);--border-strong:rgba(0,0,0,.18);
+  --fill-primary:#1f1f1e;--on-primary:#ffffff;
+  --fill-accent:#2f6fd6;--bg-accent:#e6f0fc;--text-accent:#1f5bb8;--border-accent:#5b93e6;
+  --fill-success:#2e9a57;--bg-success:#e5f4ea;--text-success:#1f7a42;--border-success:#5fbf83;
+  --fill-danger:#d6453f;--on-danger:#ffffff;--bg-danger:#fcebea;--text-danger:#b3302b;
+  --bg-warning:#fcf2dc;--text-warning:#80560a;--border-warning:#e8c477;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#191918;--surface:#232322;--bg-neutral:#2d2d2b;
+  --text-primary:#f1f0ec;--text-secondary:#b9b8b2;--text-muted:#8b8a85;
+  --border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.20);
+  --fill-primary:#f1f0ec;--on-primary:#1a1a19;
+  --fill-accent:#4a8cf0;--bg-accent:#1c2e4a;--text-accent:#8fb8f5;--border-accent:#4a8cf0;
+  --fill-success:#3fb36b;--bg-success:#17321f;--text-success:#7fd39d;--border-success:#3fb36b;
+  --fill-danger:#e5534b;--on-danger:#ffffff;--bg-danger:#3d1c1a;--text-danger:#f19a94;
+  --bg-warning:#3a2c10;--text-warning:#f0c674;--border-warning:#7a5d1f;
+}}
+:root[data-theme="dark"]{
+  --page:#191918;--surface:#232322;--bg-neutral:#2d2d2b;
+  --text-primary:#f1f0ec;--text-secondary:#b9b8b2;--text-muted:#8b8a85;
+  --border:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.20);
+  --fill-primary:#f1f0ec;--on-primary:#1a1a19;
+  --fill-accent:#4a8cf0;--bg-accent:#1c2e4a;--text-accent:#8fb8f5;--border-accent:#4a8cf0;
+  --fill-success:#3fb36b;--bg-success:#17321f;--text-success:#7fd39d;--border-success:#3fb36b;
+  --fill-danger:#e5534b;--on-danger:#ffffff;--bg-danger:#3d1c1a;--text-danger:#f19a94;
+  --bg-warning:#3a2c10;--text-warning:#f0c674;--border-warning:#7a5d1f;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:var(--page);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;line-height:1.5}
+.wrap{max-width:600px;margin:0 auto}
+button,input,select{font:inherit;color:var(--text-primary)}
+button{background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:0 14px;height:34px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
+button:hover{background:var(--bg-neutral)}
+button.primary{background:var(--fill-accent);color:#fff;border:none;height:40px;padding:0 22px;font-size:14px;font-weight:500}
+button.primary:hover{filter:brightness(1.08);background:var(--fill-accent)}
+button.danger{background:var(--fill-danger);color:var(--on-danger);border:none}
+button.danger:hover{filter:brightness(1.08);background:var(--fill-danger)}
+button.link{border:none;height:auto;padding:0;color:var(--text-accent)}
+button.link:hover{background:none;text-decoration:underline}
+input{background:var(--surface);border:0.5px solid var(--border-strong);border-radius:var(--radius);height:34px;padding:0 10px}
+input:focus,button:focus-visible{outline:2px solid var(--border-accent);outline-offset:1px}
+p{margin:0}
+.tools{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:10px 14px;border:0.5px dashed var(--border-strong);border-radius:var(--radius);font-size:13px;color:var(--text-secondary);flex-wrap:wrap}
+.tools button{height:28px;padding:0 10px;font-size:12px}
+.tools button.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.win{border:0.5px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:0 12px 40px rgba(0,0,0,.12)}
+.tb{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;font-size:12px;color:var(--text-muted)}
+.tb i{font-size:15px;cursor:pointer;margin-left:14px}
+.screen{display:none;padding:8px 36px 28px;min-height:360px;flex-direction:column}
+.screen.on{display:flex;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.logo{width:72px;height:72px;border-radius:18px;background:linear-gradient(145deg,#4a8cf0,#2f6fd6 60%,#1f5bb8);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(47,111,214,.35)}
+.logo.sm{width:44px;height:44px;border-radius:12px;box-shadow:none}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1;justify-content:center;gap:4px}
+h1{font-size:26px;font-weight:600;margin:14px 0 0;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:600;margin:0}
+.sub{color:var(--text-secondary);font-size:14px;max-width:360px}
+.muted{font-size:12px;color:var(--text-muted)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.chip.acc{background:var(--bg-accent);color:var(--text-accent)}
+.chip.ok{background:var(--bg-success);color:var(--text-success)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:0.5px solid var(--border)}
+.opt p{font-size:13px}.opt small{display:block;font-size:12px;color:var(--text-muted);margin-top:2px}
+.sw{width:36px;height:20px;border-radius:10px;background:var(--border-strong);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:left .15s}
+.sw.on{background:var(--fill-accent)}.sw.on::after{left:18px}
+.bar{height:6px;border-radius:3px;background:var(--bg-neutral);overflow:hidden;width:100%}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,#4a8cf0,#2f6fd6);border-radius:3px;transition:width .2s}
+.steps{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-muted)}
+.steps li{display:flex;align-items:center;gap:10px}
+.steps li i{font-size:16px}
+.steps li.doing{color:var(--text-primary)}
+.steps li.done{color:var(--text-secondary)}.steps li.done i{color:var(--text-success)}
+.spin{animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+#welcome{padding-top:20px}
+#welcome .hero{padding:12px 0 32px}
+#welcome h1{margin:20px 0 6px}
+#welcome .sub{margin-top:16px;line-height:1.6}
+#welcome .foot{margin-top:32px;padding-top:16px;border-top:0.5px solid var(--border)}
+.check{width:72px;height:72px;border-radius:50%;background:var(--bg-success);color:var(--text-success);display:flex;align-items:center;justify-content:center;font-size:38px}
+.check i{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.ban{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--radius);background:var(--bg-warning);color:var(--text-warning);font-size:12px;border:0.5px solid var(--border-warning)}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0;font-family:var(--font-mono);font-size:12px}
+.choice{display:flex;align-items:center;gap:14px;padding:14px 16px;border:0.5px solid var(--border-strong);border-radius:12px;cursor:pointer;text-align:left;width:100%;height:auto;justify-content:flex-start}
+.choice .ic{width:34px;height:34px;border-radius:var(--radius);background:var(--bg-neutral);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--text-secondary);flex:none}
+.choice.rec{border:2px solid var(--border-accent);background:var(--bg-accent)}
+.choice.rec .ic{background:var(--fill-accent);color:#fff}
+.choice small{display:block;font-size:12px;color:var(--text-muted)}
+@media (max-width:520px){.screen{padding:8px 18px 22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="tools" id="tools">
+<i class="ti ti-flask" aria-hidden="true"></i>Screen
+<button data-go="welcome" class="on">Welcome</button>
+<button data-go="options">Options</button>
+<button data-go="installing">Installing</button>
+<button data-go="done">Done</button>
+<button data-go="existing">Already installed</button>
+<button data-go="uninstall">Uninstall</button>
+<button id="themeBtn" style="margin-left:auto" aria-label="Toggle theme"><i class="ti ti-contrast" aria-hidden="true"></i></button>
+</div>
+
+<div class="win">
+<div class="tb"><span>Clickly Setup</span><span><i class="ti ti-minus" aria-hidden="true"></i><i class="ti ti-x" aria-hidden="true"></i></span></div>
+
+<!-- Welcome -->
+<section class="screen on" id="welcome">
+<div class="hero">
+<div class="logo"><svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M30 18v62l15-15 11 21 10-5-11-20h21z"/></svg></div>
+<h1>Clickly</h1>
+<span class="chip acc">Version 1.0 · 2.4 MB</span>
+<p class="sub">A modern auto clicker for Windows. Multiple clicks, per-game profiles, and hotkeys that stay out of your way.</p>
+</div>
+<button class="primary" data-go="installing" style="align-self:center;min-width:200px"><i class="ti ti-download" aria-hidden="true"></i> Install</button>
+<div class="foot">
+<span class="muted"><i class="ti ti-user" aria-hidden="true"></i> Installs for your user only, no admin needed</span>
+<button class="link" data-go="options"><i class="ti ti-adjustments" aria-hidden="true"></i> Options</button>
+</div>
+<p class="muted" style="text-align:center;margin-top:12px">By installing you agree to the <button class="link" style="font-size:12px">MIT License</button>.</p>
+</section>
+
+<!-- Options -->
+<section class="screen" id="options">
+<div style="display:flex;align-items:center;gap:14px;margin:6px 0 18px">
+<div class="logo sm"><svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M30 18v62l15-15 11 21 10-5-11-20h21z"/></svg></div>
+<div><h2>Install options</h2><p class="muted">The defaults work for most people.</p></div>
+</div>
+<p class="muted" style="margin-bottom:6px">Install folder</p>
+<div class="row" style="margin-bottom:14px"><input value="%LOCALAPPDATA%\Programs\Clickly" aria-label="Install folder"><button><i class="ti ti-folder" aria-hidden="true"></i> Browse</button></div>
+<div class="opt"><div><p>Start menu shortcut</p></div><div class="sw on" data-switch></div></div>
+<div class="opt"><div><p>Desktop shortcut</p></div><div class="sw" data-switch></div></div>
+<div class="opt"><div><p>Start with Windows</p><small>Opens in the tray when you sign in</small></div><div class="sw" data-switch></div></div>
+<div class="opt"><div><p>Open Clickly when done</p></div><div class="sw on" data-switch></div></div>
+<div class="foot" style="margin-top:auto;padding-top:18px">
+<button data-go="welcome"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+<button class="primary" data-go="installing"><i class="ti ti-download" aria-hidden="true"></i> Install</button>
+</div>
+</section>
+
+<!-- Installing -->
+<section class="screen" id="installing">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+<div style="display:flex;align-items:center;gap:14px;margin-bottom:22px">
+<div class="logo sm"><svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M30 18v62l15-15 11 21 10-5-11-20h21z"/></svg></div>
+<div style="flex:1"><h2>Installing Clickly</h2><p class="muted" id="stepText">Getting ready…</p></div>
+<span id="pct" style="font-family:var(--font-mono);font-size:18px;font-weight:500">0%</span>
+</div>
+<div class="bar"><div id="barFill"></div></div>
+<ul class="steps" id="steps">
+<li><i class="ti ti-circle" aria-hidden="true"></i>Checking WebView2 Runtime</li>
+<li><i class="ti ti-circle" aria-hidden="true"></i>Copying files</li>
+<li><i class="ti ti-circle" aria-hidden="true"></i>Creating shortcuts</li>
+<li><i class="ti ti-circle" aria-hidden="true"></i>Registering in Installed apps</li>
+</ul>
+</div>
+<div class="foot"><span class="muted">This takes a few seconds.</span><button id="cancelBtn">Cancel</button></div>
+</section>
+
+<!-- Done -->
+<section class="screen" id="done">
+<div class="hero">
+<div class="check"><i class="ti ti-check" aria-hidden="true"></i></div>
+<h1 style="font-size:22px">Clickly is installed</h1>
+<p class="sub">Find it in the Start menu. Press <span style="font-family:var(--font-mono);font-size:12px;padding:1px 6px;border:0.5px solid var(--border-strong);border-bottom-width:2px;border-radius:5px">Ctrl+Alt+F6</span> anytime to turn it on and off.</p>
+</div>
+<div style="display:flex;gap:10px;justify-content:center">
+<button data-go="welcome">Close</button>
+<button class="primary"><i class="ti ti-player-play" aria-hidden="true"></i> Open Clickly</button>
+</div>
+</section>
+
+<!-- Already installed -->
+<section class="screen" id="existing">
+<div style="display:flex;align-items:center;gap:14px;margin:6px 0 18px">
+<div class="logo sm"><svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M30 18v62l15-15 11 21 10-5-11-20h21z"/></svg></div>
+<div><h2>Clickly 0.9 is installed</h2><p class="muted">This setup has version 1.0.</p></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<button class="choice rec" data-go="installing"><span class="ic"><i class="ti ti-arrow-up" aria-hidden="true"></i></span><span><p style="font-weight:500">Update to 1.0</p><small>Your profiles and settings are kept</small></span></button>
+<button class="choice" data-go="installing"><span class="ic"><i class="ti ti-tool" aria-hidden="true"></i></span><span><p style="font-weight:500">Repair</p><small>Reinstalls the files and shortcuts</small></span></button>
+<button class="choice" data-go="uninstall"><span class="ic"><i class="ti ti-trash" aria-hidden="true"></i></span><span><p style="font-weight:500">Uninstall</p><small>Removes Clickly from this PC</small></span></button>
+</div>
+<div class="ban" style="margin-top:16px"><i class="ti ti-info-circle" aria-hidden="true" style="font-size:16px"></i><span>Clickly is running. Setup will close it before continuing.</span></div>
+</section>
+
+<!-- Uninstall -->
+<section class="screen" id="uninstall">
+<div style="display:flex;align-items:center;gap:14px;margin:6px 0 18px">
+<div class="logo sm" style="background:var(--bg-neutral)"><i class="ti ti-trash" aria-hidden="true" style="font-size:22px;color:var(--text-danger)"></i></div>
+<div><h2>Uninstall Clickly?</h2><p class="muted">Removes the app, its shortcuts, and the Start with Windows entry.</p></div>
+</div>
+<div class="opt"><div><p>Keep my profiles and settings</p><small>Stored in %APPDATA%\Clickly, used if you install again</small></div><div class="sw on" data-switch></div></div>
+<div class="foot" style="margin-top:auto">
+<button data-go="existing"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+<button class="danger"><i class="ti ti-trash" aria-hidden="true"></i> Uninstall</button>
+</div>
+</section>
+</div>
+<p class="muted" style="text-align:center;margin-top:12px">Mockup: nothing is installed. Click Install to see the progress screen.</p>
+</div>
+
+<script>
+const screens=document.querySelectorAll('.screen');
+const toolBtns=document.querySelectorAll('#tools [data-go]');
+let timer=null;
+function go(id){
+  clearInterval(timer);
+  screens.forEach(s=>s.classList.toggle('on',s.id===id));
+  toolBtns.forEach(b=>b.classList.toggle('on',b.dataset.go===id));
+  if(id==='installing') runInstall();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go]'); if(t) go(t.dataset.go);
+  const s=e.target.closest('[data-switch]'); if(s) s.classList.toggle('on');
+});
+document.getElementById('cancelBtn').onclick=()=>go('welcome');
+const labels=['Checking WebView2 Runtime…','Copying files…','Creating shortcuts…','Registering in Installed apps…'];
+function runInstall(){
+  const items=[...document.querySelectorAll('#steps li')];
+  const fill=document.getElementById('barFill'),pct=document.getElementById('pct'),txt=document.getElementById('stepText');
+  let p=0;
+  const paint=()=>{
+    const cur=Math.min(3,Math.floor(p/25));
+    items.forEach((li,i)=>{
+      li.className=i<cur||p>=100?'done':i===cur?'doing':'';
+      li.querySelector('i').className='ti '+(li.className==='done'?'ti-circle-check-filled':li.className==='doing'?'ti-loader-2 spin':'ti-circle');
+    });
+    fill.style.width=p+'%';pct.textContent=Math.round(p)+'%';txt.textContent=p>=100?'Finishing…':labels[cur];
+  };
+  paint();
+  timer=setInterval(()=>{
+    p=Math.min(100,p+Math.random()*4+1.5);paint();
+    if(p>=100){clearInterval(timer);setTimeout(()=>{if(document.getElementById('installing').classList.contains('on'))go('done')},500)}
+  },90);
+}
+document.getElementById('themeBtn').onclick=()=>{
+  const r=document.documentElement;
+  const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  r.dataset.theme=dark?'light':'dark';
+};
+</script>
+</body>
+</html>

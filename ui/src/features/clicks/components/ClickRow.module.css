@@ -1,0 +1,35 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 10px;
+  cursor: pointer;
+  width: 100%;
+  background: transparent;
+  text-align: left;
+}
+.row.selected { border: 2px solid var(--border-accent); padding: 11.5px 13.5px; }
+.row.running { background: var(--bg-success); }
+.main { flex: 1; min-width: 0; }
+.name { margin: 0; font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.summary { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+.count { font-family: var(--font-mono); font-size: 13px; color: var(--text-secondary); min-width: 40px; text-align: right; }
+.play {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 15px;
+  flex: none;
+  border: 0.5px solid var(--border-strong);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.play:hover { background: var(--bg-neutral); }
+.play.on { background: var(--fill-danger); color: var(--on-danger); border: none; }

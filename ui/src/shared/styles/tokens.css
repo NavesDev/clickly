@@ -1,0 +1,40 @@
+/* Theme tokens from the approved mockup. Light by default, dark via the system or data-theme. */
+:root {
+  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --page: #f3f3f1; --surface: #ffffff; --bg-neutral: #f0efeb;
+  --text-primary: #1f1f1e; --text-secondary: #5f5e5a; --text-muted: #8a8984;
+  --border: rgba(0, 0, 0, .10); --border-strong: rgba(0, 0, 0, .18);
+  --fill-primary: #1f1f1e; --on-primary: #ffffff;
+  --fill-accent: #2f6fd6; --bg-accent: #e6f0fc; --text-accent: #1f5bb8; --border-accent: #5b93e6;
+  --fill-success: #2e9a57; --bg-success: #e5f4ea; --text-success: #1f7a42; --border-success: #5fbf83;
+  --fill-danger: #d6453f; --on-danger: #ffffff; --bg-danger: #fcebea; --text-danger: #b3302b;
+  --bg-warning: #fcf2dc; --text-warning: #80560a; --border-warning: #e8c477;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #191918; --surface: #232322; --bg-neutral: #2d2d2b;
+    --text-primary: #f1f0ec; --text-secondary: #b9b8b2; --text-muted: #8b8a85;
+    --border: rgba(255, 255, 255, .10); --border-strong: rgba(255, 255, 255, .20);
+    --fill-primary: #f1f0ec; --on-primary: #1a1a19;
+    --fill-accent: #4a8cf0; --bg-accent: #1c2e4a; --text-accent: #8fb8f5; --border-accent: #4a8cf0;
+    --fill-success: #3fb36b; --bg-success: #17321f; --text-success: #7fd39d; --border-success: #3fb36b;
+    --fill-danger: #e5534b; --on-danger: #ffffff; --bg-danger: #3d1c1a; --text-danger: #f19a94;
+    --bg-warning: #3a2c10; --text-warning: #f0c674; --border-warning: #7a5d1f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #191918; --surface: #232322; --bg-neutral: #2d2d2b;
+  --text-primary: #f1f0ec; --text-secondary: #b9b8b2; --text-muted: #8b8a85;
+  --border: rgba(255, 255, 255, .10); --border-strong: rgba(255, 255, 255, .20);
+  --fill-primary: #f1f0ec; --on-primary: #1a1a19;
+  --fill-accent: #4a8cf0; --bg-accent: #1c2e4a; --text-accent: #8fb8f5; --border-accent: #4a8cf0;
+  --fill-success: #3fb36b; --bg-success: #17321f; --text-success: #7fd39d; --border-success: #3fb36b;
+  --fill-danger: #e5534b; --on-danger: #ffffff; --bg-danger: #3d1c1a; --text-danger: #f19a94;
+  --bg-warning: #3a2c10; --text-warning: #f0c674; --border-warning: #7a5d1f;
+  color-scheme: dark;
+}

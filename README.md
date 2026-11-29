@@ -36,6 +36,11 @@ A modern, open-source auto clicker for Windows, built with [AutoHotkey v2](https
 - [Architecture](docs/architecture.md): how it's built.
 - [Interactive mockup](docs/mockup/index.html): open it in a browser.
 
+## Download
+Get `ClicklySetup.exe` from the [latest release](https://github.com/NavesDev/clickly/releases/latest).
+Each release also has `ClicklySetup.exe.sha256` to check the download. What changed is in the
+[changelog](CHANGELOG.md).
+
 ## Requirements
 - Windows 10 or 11
 - [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (preinstalled on Windows 11)
@@ -43,6 +48,47 @@ A modern, open-source auto clicker for Windows, built with [AutoHotkey v2](https
 ### For development
 - [AutoHotkey v2](https://www.autohotkey.com/) for the core (`src/`)
 - [Node.js](https://nodejs.org/) for the React + TypeScript UI (`ui/`)
+
+## Development
+
+```powershell
+cd ui
+npm install
+npm run dev        # UI in a browser against the mock core, http://localhost:5173
+npm test           # UI tests (Vitest + React Testing Library)
+npm run build      # ui/dist, loaded by the app
+npm run dev:setup  # Setup UI against a simulated installer, http://localhost:5175/setup.html
+                   #   ?installed=0.9.0  ?uninstall  ?running  simulate those cases
+npm run build:setup  # ui/dist-setup, loaded by Setup
+```
+
+```powershell
+AutoHotkey64.exe src\Clickly.ahk            # the real app, using ui\dist
+AutoHotkey64.exe src\Clickly.ahk --dev      # the real core with the Vite dev server
+AutoHotkey64.exe setup\ClicklySetup.ahk     # the real installer: installs build\out\Clickly.exe for your user
+AutoHotkey64.exe /ErrorStdOut tests\run.ahk # core and installer tests (exit code = failures)
+powershell -ExecutionPolicy Bypass -File build\build.ps1   # Clickly.exe and ClicklySetup.exe (needs Ahk2Exe)
+```
+
+The installer (`ClicklySetup.exe`) installs per user, without admin rights, and adds Clickly to
+"Installed apps". See D11 in the [architecture](docs/architecture.md).
+
+> On Windows 11 with **Smart App Control** on, Windows blocks unsigned executables, including
+> `AutoHotkey64.exe` and unsigned `Clickly.exe` and `ClicklySetup.exe`. See the Risks table in the architecture.
+
+## Releases
+Releases are automated with [release-please](https://github.com/googleapis/release-please)
+(`.github/workflows/release.yml`):
+
+1. Commits to `main` follow [Conventional Commits](https://www.conventionalcommits.org/):
+   `feat:` makes a minor release, `fix:` a patch, `feat!:` or a `BREAKING CHANGE:` footer a major one.
+2. release-please keeps a `chore: release x.y.z` pull request open with the next version and the
+   `CHANGELOG.md` entry, and bumps the version in `src/Clickly.ahk`, `setup/ClicklySetup.ahk` and
+   `ui/package.json` (the lines marked `x-release-please`).
+3. Merging that pull request tags the release and publishes it on GitHub. A Windows job then builds
+   `ClicklySetup.exe` with `build\build.ps1` and attaches it, with its SHA-256, to the release.
+
+To rebuild the files of an existing release, run the **Release** workflow by hand with its tag.
 
 ## Disclaimer
 Online games with anti-cheat may ban accounts that use automated clicks. Check the game's rules before using Clickly.

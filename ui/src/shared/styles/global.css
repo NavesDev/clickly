@@ -1,0 +1,22 @@
+@import './tokens.css';
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  user-select: none;
+}
+button, input, select { font: inherit; color: var(--text-primary); }
+input:focus, select:focus, button:focus-visible { outline: 2px solid var(--border-accent); outline-offset: 1px; }
+input[type="range"] { accent-color: var(--fill-accent); }
+p { margin: 0; }
+input[type="text"], input[type="number"] { user-select: text; }
+/* Icons in rows and buttons are decorative. */
+.ti { line-height: 1; }
+.sectionTitle { font-size: 12px; color: var(--text-muted); margin: 0 0 12px; }
