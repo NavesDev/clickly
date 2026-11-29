@@ -44,6 +44,33 @@ A modern, open-source auto clicker for Windows, built with [AutoHotkey v2](https
 - [AutoHotkey v2](https://www.autohotkey.com/) for the core (`src/`)
 - [Node.js](https://nodejs.org/) for the React + TypeScript UI (`ui/`)
 
+## Development
+
+```powershell
+cd ui
+npm install
+npm run dev        # UI in a browser against the mock core, http://localhost:5173
+npm test           # UI tests (Vitest + React Testing Library)
+npm run build      # ui/dist, loaded by the app
+npm run dev:setup  # Setup UI against a simulated installer, http://localhost:5175/setup.html
+                   #   ?installed=0.9.0  ?uninstall  ?running  simulate those cases
+npm run build:setup  # ui/dist-setup, loaded by Setup
+```
+
+```powershell
+AutoHotkey64.exe src\Clickly.ahk            # the real app, using ui\dist
+AutoHotkey64.exe src\Clickly.ahk --dev      # the real core with the Vite dev server
+AutoHotkey64.exe setup\ClicklySetup.ahk     # the real installer: installs build\out\Clickly.exe for your user
+AutoHotkey64.exe /ErrorStdOut tests\run.ahk # core and installer tests (exit code = failures)
+powershell -ExecutionPolicy Bypass -File build\build.ps1   # Clickly.exe and ClicklySetup.exe (needs Ahk2Exe)
+```
+
+The installer (`ClicklySetup.exe`) installs per user, without admin rights, and adds Clickly to
+"Installed apps". See D11 in the [architecture](docs/architecture.md).
+
+> On Windows 11 with **Smart App Control** on, Windows blocks unsigned executables, including
+> `AutoHotkey64.exe` and unsigned `Clickly.exe` and `ClicklySetup.exe`. See the Risks table in the architecture.
+
 ## Disclaimer
 Online games with anti-cheat may ban accounts that use automated clicks. Check the game's rules before using Clickly.
 
