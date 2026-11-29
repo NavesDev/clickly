@@ -1,0 +1,11 @@
+# Configurações do usuário geradas pelo app
+config.ini
+profiles/*.local.json
+
+# Builds compilados
+*.exe
+dist/
+
+# Windows
+Thumbs.db
+desktop.ini
