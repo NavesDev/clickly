@@ -82,13 +82,22 @@ class WebViewWindow {
             try this.wvc.Fill()
     }
 
+    ; The controller is created while the Gui is still hidden, so WebView2 starts with IsVisible = false.
+    ; Showing the Gui doesn't change that: without turning it on here the window stays an empty
+    ; background colour.
     Show() {
         this.gui.Show()
+        try this.wvc.IsVisible := true
+        try this.wvc.Fill()
         WinActivate("ahk_id " this.gui.Hwnd)
         try this.wvc.MoveFocus(0)
     }
 
-    Hide() => this.gui.Hide()
+    ; Hidden in the tray: also hide the WebView so it stops rendering.
+    Hide() {
+        this.gui.Hide()
+        try this.wvc.IsVisible := false
+    }
     Minimize() => this.gui.Minimize()
     IsVisible() => DllCall("IsWindowVisible", "Ptr", this.gui.Hwnd)
 
