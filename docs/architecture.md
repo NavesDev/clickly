@@ -50,7 +50,7 @@ Expected behavior lives in [specification.md](specification.md). This document e
 
 Windows `SetTimer` has a resolution of about 15.6 ms. With one timer per click, 50 clicks per second (20 ms) would really run at 32 or 64.
 
-**Proposal:**
+**Decision:**
 - A **single scheduler** ticks every ~5 ms, after requesting 1 ms timer resolution with `timeBeginPeriod(1)`. The request is released whenever no click is running, to save battery.
 - Each click tracks its next due time, measured with `QueryPerformanceCounter`. On every tick the scheduler fires the clicks that are due and computes their next due time, applying random jitter.
 - The **global clicks-per-second limit** (rule R6) is enforced here, by scaling every speed down by the same ratio.
