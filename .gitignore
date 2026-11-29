@@ -9,7 +9,11 @@ dist/
 # UI (Node)
 ui/node_modules/
 ui/dist/
+ui/dist-setup/
 
 # Windows
 Thumbs.db
 desktop.ini
+
+# Build output from build/build.ps1
+build/out/
