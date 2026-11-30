@@ -1,0 +1,43 @@
+# Description of the test -> main pull request
+#
+# Promoting test to main is a pull request merged with a merge commit (not squash), so main keeps
+# every commit and release-please writes one changelog line per change. This workflow fills the
+# pull request in on every push to test while it's open:
+# - the body lists the commits it brings (build/release-notes.ps1), so the reviewer sees what the
+#   stable release will contain. It's rewritten on every push, so don't edit it by hand.
+# - the title is fixed and not a Conventional Commit. GitHub puts the title into the merge
+#   commit's message, and a "feat: ..." title would add a duplicate line to the changelog.
+name: Promotion notes
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  notes:
+    if: github.head_ref == 'test' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR: ${{ github.event.pull_request.number }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Write the pull request title and body
+        run: |
+          ./build/release-notes.ps1 -Range "origin/main..$env:HEAD_SHA" -Mode promote `
+            -RepoUrl "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY" | Out-File body.md -Encoding utf8
+          Get-Content body.md
+          gh pr edit $env:PR --repo $env:GITHUB_REPOSITORY --title 'Promote test to main' --body-file body.md
