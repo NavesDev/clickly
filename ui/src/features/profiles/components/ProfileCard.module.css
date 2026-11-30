@@ -7,7 +7,21 @@
   border-radius: var(--radius-lg);
   margin-bottom: 10px;
 }
-.card.live { border: 2px solid var(--border-success); padding: 12.5px 14.5px; }
+.card { position: relative; transition: background .2s, border-color .2s; }
+/* In use: a soft green fill and an accent bar on the left, like the selected click. */
+.card.live { background: var(--bg-success); border-color: transparent; }
+.card.live::before {
+  content: "";
+  position: absolute;
+  left: -0.5px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--fill-success);
+  animation: barIn .25s ease-out;
+}
+@keyframes barIn { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 .card.disabled { background: var(--bg-neutral); }
 .main { flex: 1; min-width: 0; }
 .name { margin: 0; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
