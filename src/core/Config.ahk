@@ -2,7 +2,7 @@
 #Requires AutoHotkey v2.0
 
 class Config {
-    static SCHEMA_VERSION := 2
+    static SCHEMA_VERSION := 3
     static SAVE_DELAY := 300   ; ms, coalesces bursts such as dragging the speed slider
 
     ; %APPDATA%\Clickly, or %APPDATA%\Clickly Test for the test channel (D12).
@@ -32,6 +32,8 @@ class Config {
             Config.MigrateV0(raw)
         if version < 2
             Config.MigrateV1(raw)
+        if version < 3
+            Config.MigrateV2(raw)
         raw["schemaVersion"] := Config.SCHEMA_VERSION
         return raw
     }
@@ -64,6 +66,16 @@ class Config {
     static MigrateV1(raw) {
         if raw.Has("settings") && raw["settings"] is Map
             raw["settings"]["sounds"] := false
+    }
+
+    ; Version 2: speeds went up to 50 and the global limit defaulted to 50. Speeds now go up to
+    ; 100, so a saved limit of 50 would halve the new maximum: raise it to the new default once.
+    static MigrateV2(raw) {
+        if raw.Has("settings") && raw["settings"] is Map {
+            s := raw["settings"]
+            if s.Has("maxTotalCps") && IsNumber(s["maxTotalCps"]) && Integer(s["maxTotalCps"]) = 50
+                s["maxTotalCps"] := 100
+        }
     }
 
     ; Writes to a .tmp file, then renames it over the target, so a power cut can't corrupt it.

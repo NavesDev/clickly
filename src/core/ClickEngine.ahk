@@ -1,14 +1,16 @@
 ; ClickEngine: a single scheduler that sends every running click (architecture D3).
 ;
-; One timer ticks every few ms with 1 ms system timer resolution, and each click tracks
-; its next due time on QueryPerformanceCounter. Due times accumulate, so the average rate
-; is exact even though a timer tick is coarser than the interval at 100 clicks per second.
+; One timer ticks every few ms (asking for 1 ms system timer resolution), and each click
+; tracks its next due time on QueryPerformanceCounter. Due times accumulate and a tick sends
+; every click that came due, so the average rate is exact even when Windows only ticks every
+; 15.6 ms, which is coarser than the 10 ms interval at 100 clicks per second.
 #Requires AutoHotkey v2.0
 
 class ClickEngine {
     static TICK_MS := 5
     static JITTER := 0.15          ; ±15% (rule R2)
     static EVENT_MOUSE_DELAY := 5  ; Compatibility mode
+    static MAX_LAG_MS := 50        ; further behind than this, resync instead of catching up
 
     __New(state) {
         this.state := state
@@ -108,16 +110,20 @@ class ClickEngine {
             }
             if now < e.due
                 continue
-            this.sender.Call(c, "Click")
-            e.runCount++
-            this.counts[id] := this.counts.Get(id, 0) + 1
-            this.total++
-            interval := ClickEngine.Interval(c.cps, factor, c.jitter)
-            e.due += interval
-            if e.due < now                       ; fell behind (e.g. the PC stalled): don't burst
-                e.due := now + interval
-            if c.stopAfter != "" && e.runCount >= c.stopAfter
-                finished.Push(id)
+            if now - e.due > ClickEngine.MAX_LAG_MS   ; fell far behind (e.g. the PC stalled): don't burst
+                e.due := now
+            ; A tick can be as coarse as 15.6 ms, so send every click that came due since the last one.
+            while now >= e.due {
+                this.sender.Call(c, "Click")
+                e.runCount++
+                this.counts[id] := this.counts.Get(id, 0) + 1
+                this.total++
+                e.due += ClickEngine.Interval(c.cps, factor, c.jitter)
+                if c.stopAfter != "" && e.runCount >= c.stopAfter {
+                    finished.Push(id)
+                    break
+                }
+            }
         }
         for id in finished {
             this.Stop(id)

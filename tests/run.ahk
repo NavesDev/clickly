@@ -143,6 +143,16 @@ Test("engine: sends due clicks and counts them", () => (
     e.Tick(), Eq(e.total, 1, "not due yet"),
     e.running["c1"].due := 0, e.Tick(), Eq(e.total, 2)
 ))
+Test("engine: a coarse tick sends every click that came due", () => (
+    s := MakeState(), e := s.engine, s.UpdateClick("c1", Map("cps", 100, "jitter", false)), s.StartClick("c1"),
+    e.running["c1"].due := ClickEngine.Now() - 25, e.Tick(), Eq(e.total, 3, "25 ms late at 100/s"),
+    e.running["c1"].due := ClickEngine.Now() - 1000, e.Tick(), Eq(e.total, 4, "a stall resyncs instead of bursting"),
+    IsTrue(e.running["c1"].due > ClickEngine.Now(), "next click is in the future")
+))
+Test("engine: stop after N also counts clicks caught up in one tick", () => (
+    s := MakeState(), e := s.engine, s.UpdateClick("c1", Map("cps", 100, "jitter", false, "stopAfter", 2)), s.StartClick("c1"),
+    e.running["c1"].due := ClickEngine.Now() - 40, e.Tick(), Eq(e.total, 2), IsTrue(!e.running.Has("c1"), "stopped")
+))
 Test("engine: double click and hold button", () => (
     s := MakeState(), e := s.engine,
     s.UpdateClick("c1", Map("hold", true)), s.StartClick("c1"), Eq(e.log[1], "c1:Down"),
@@ -233,7 +243,7 @@ Test("normalize repairs bad values", () => (
 ))
 Test("migration from version 0", () => (
     raw := Config.Migrate(JSON.parse('{"master":false,"settings":{"sendMode":"compatibility","maxTotalCps":"unlimited"},"profiles":[{"id":"general","builtin":true,"clicks":[{"button":"Right","mode":"Hold"}]}]}')),
-    Eq(raw["schemaVersion"], 2), c := Model.NormalizeConfig(raw),
+    Eq(raw["schemaVersion"], 3), c := Model.NormalizeConfig(raw),
     Eq(c.master.enabled, false), Eq(c.settings.sendMode, "event"), Eq(c.settings.maxTotalCps, 0),
     Eq(c.profiles[1].clicks[1].button, "right"), Eq(c.profiles[1].clicks[1].mode, "hold")
 ))
@@ -243,6 +253,14 @@ Test("sounds are off by default, and version 1 files turn them off once", () => 
     Eq(c.settings.sounds, false, "v1 migrated"),
     c := Model.NormalizeConfig(Config.Migrate(JSON.parse('{"schemaVersion":2,"settings":{"sounds":true}}'))),
     Eq(c.settings.sounds, true, "a choice made after the change is kept")
+))
+Test("version 2 files raise the old default limit of 50 once", () => (
+    c := Model.NormalizeConfig(Config.Migrate(JSON.parse('{"schemaVersion":2,"settings":{"maxTotalCps":50}}'))),
+    Eq(c.settings.maxTotalCps, 100, "v2 migrated"),
+    c := Model.NormalizeConfig(Config.Migrate(JSON.parse('{"schemaVersion":2,"settings":{"maxTotalCps":0}}'))),
+    Eq(c.settings.maxTotalCps, 0, "other limits kept"),
+    c := Model.NormalizeConfig(Config.Migrate(JSON.parse('{"schemaVersion":3,"settings":{"maxTotalCps":50}}'))),
+    Eq(c.settings.maxTotalCps, 50, "a choice made after the change is kept")
 ))
 Test("config round trip with atomic save", () => (
     path := A_Temp "\clickly-test-" A_TickCount ".json",

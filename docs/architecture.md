@@ -53,6 +53,7 @@ Windows `SetTimer` has a resolution of about 15.6 ms. With one timer per click, 
 **Decision:**
 - A **single scheduler** ticks every ~5 ms, after requesting 1 ms timer resolution with `timeBeginPeriod(1)`. The request is released whenever no click is running, to save battery.
 - Each click tracks its next due time, measured with `QueryPerformanceCounter`. On every tick the scheduler fires the clicks that are due and computes their next due time, applying random jitter.
+- Windows doesn't always honor the 1 ms request (measured on Windows 11: ticks still arrive every 15.6 ms), so a tick sends **every** click that came due since the last tick, not just one. Without this, 100 clicks per second (10 ms) ran at about 64. If a click falls more than 50 ms behind (the PC stalled), it resyncs instead of bursting.
 - The **global clicks-per-second limit** (rule R6) is enforced here, by scaling every speed down by the same ratio.
 
 **Sending:**
