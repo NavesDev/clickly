@@ -5,7 +5,7 @@ export function intervalMs(cps: number): number {
 
 export function clampCps(value: number): number {
   if (!Number.isFinite(value)) return 1;
-  return Math.min(50, Math.max(1, Math.round(value)));
+  return Math.min(100, Math.max(1, Math.round(value)));
 }
 
 /** Parses the "Stop after" field. Returns null for anything that isn't a positive whole number. */

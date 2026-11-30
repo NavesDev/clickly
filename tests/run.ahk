@@ -211,9 +211,9 @@ Test("R4: panic keeps the pass-through prefix", () => (
     s := MakeState(), s.recording := { kind: "global", name: "panic" }, s.ApplyRecord("Pause"),
     Eq(s.globalHotkeys.panic, "~Pause")
 ))
-Test("R4: faster and slower clamp to 1..50", () => (
-    s := MakeState(), s.SelectClick("p_mc", "c2"), Repeat(20, () => s.NudgeSelectedSpeed(1)),
-    Eq(s.FindClick("c2").click.cps, 50), s.SelectClick("p_rb", "c4"), s.NudgeSelectedSpeed(-1), Eq(s.FindClick("c4").click.cps, 1)
+Test("R4: faster and slower clamp to 1..100", () => (
+    s := MakeState(), s.SelectClick("p_mc", "c2"), Repeat(70, () => s.NudgeSelectedSpeed(1)),
+    Eq(s.FindClick("c2").click.cps, 100), s.SelectClick("p_rb", "c4"), s.NudgeSelectedSpeed(-1), Eq(s.FindClick("c4").click.cps, 1)
 ))
 
 ; ── Model and config ───────────────────────────────────────────────────────
@@ -222,13 +222,13 @@ Test("defaults match the specification", () => (
     c := Model.NormalizeConfig(Map()), g := c.profiles[1].clicks[1],
     Eq(c.profiles.Length, 1), Eq(c.profiles[1].id, "general"),
     Eq(g.name, "Click"), Eq(g.button, "left"), Eq(g.cps, 10), Eq(g.hotkey, "F6"), Eq(g.mode, "toggle"), Eq(g.jitter, true),
-    Eq(c.master.hotkey, "^!F6"), Eq(c.globalHotkeys.panic, "~Esc"), Eq(c.settings.maxTotalCps, 50), Eq(c.settings.sendMode, "input")
+    Eq(c.master.hotkey, "^!F6"), Eq(c.globalHotkeys.panic, "~Esc"), Eq(c.settings.maxTotalCps, 100), Eq(c.settings.sendMode, "input")
 ))
 Test("normalize repairs bad values", () => (
     c := Model.NormalizeConfig(JSON.parse('{"settings":{"theme":"pink","maxTotalCps":77,"sounds":false},"profiles":[{"name":"x","exe":"a.exe","clicks":[{"id":"z","cps":999,"button":"LEFT","hotkey":"F1"},{"id":"z","cps":-3,"hotkey":"F1","stopAfter":0}]}]}')),
     Eq(c.profiles[1].builtin, true, "General is added first"), p := c.profiles[2],
-    Eq(c.settings.theme, "system"), Eq(c.settings.maxTotalCps, 50), Eq(c.settings.sounds, false),
-    Eq(p.clicks[1].cps, 50), Eq(p.clicks[1].button, "left"), Eq(p.clicks[2].cps, 1),
+    Eq(c.settings.theme, "system"), Eq(c.settings.maxTotalCps, 100), Eq(c.settings.sounds, false),
+    Eq(p.clicks[1].cps, 100), Eq(p.clicks[1].button, "left"), Eq(p.clicks[2].cps, 1),
     IsTrue(p.clicks[2].id != "z", "duplicate id replaced"), Eq(p.clicks[2].hotkey, "", "duplicate hotkey cleared"), Eq(p.clicks[2].stopAfter, "")
 ))
 Test("migration from version 0", () => (

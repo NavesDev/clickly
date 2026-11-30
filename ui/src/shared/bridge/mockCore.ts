@@ -55,7 +55,7 @@ export function createSeedState(): Omit<AppState, 'stats'> {
     channel: 'stable',
     master: { enabled: true, hotkey: '^!F6', startDisabled: false },
     settings: {
-      theme: 'system', language: 'system', sounds: false, notifyProfileSwitch: true, maxTotalCps: 50,
+      theme: 'system', language: 'system', sounds: false, notifyProfileSwitch: true, maxTotalCps: 100,
       sendMode: 'input', startWithWindows: false, minimizeToTray: true, autoSwitchProfile: true,
       pauseOnFocusChange: true, warnConflicts: true,
     },
@@ -215,7 +215,7 @@ export function createMockCore(options: MockCoreOptions = {}): MockCore {
   function patchClick(c: Click, patch: ClickPatch) {
     if (patch.name !== undefined) c.name = patch.name.slice(0, 40) || 'Untitled';
     if (patch.button) c.button = patch.button;
-    if (patch.cps !== undefined) c.cps = Math.min(50, Math.max(1, Math.round(patch.cps)));
+    if (patch.cps !== undefined) c.cps = Math.min(100, Math.max(1, Math.round(patch.cps)));
     if (patch.mode) c.mode = patch.mode;
     if (patch.jitter !== undefined) c.jitter = patch.jitter;
     if (patch.hold !== undefined) c.hold = patch.hold;

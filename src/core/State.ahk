@@ -11,16 +11,16 @@ class Model {
     static THEMES := ["system", "light", "dark"]
     static LANGUAGES := ["system", "en", "pt-BR"]
     static SEND_MODES := ["input", "event"]
-    static CPS_LIMITS := [0, 50, 100]          ; 0 means unlimited (rule R6)
+    static CPS_LIMITS := [0, 50, 100, 200]         ; 0 means unlimited (rule R6)
     static GAME_KEYS := ["W", "A", "S", "D", "E", "Q", "Space", "Shift"]  ; rule R4
     static GLOBAL_HOTKEYS := ["panic", "markPoint", "faster", "slower"]
     static MIN_CPS := 1
-    static MAX_CPS := 50
+    static MAX_CPS := 100
     static MAX_NAME := 40
 
     static DefaultSettings() => {
         theme: "system", language: "system", sounds: false, notifyProfileSwitch: true,
-        maxTotalCps: 50, sendMode: "input", startWithWindows: false, minimizeToTray: true,
+        maxTotalCps: 100, sendMode: "input", startWithWindows: false, minimizeToTray: true,
         autoSwitchProfile: true, pauseOnFocusChange: true, warnConflicts: true
     }
 

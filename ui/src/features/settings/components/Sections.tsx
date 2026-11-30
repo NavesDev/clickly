@@ -58,7 +58,7 @@ export function SafetySection() {
           label={t('settings.limit')}
           value={String(st.maxTotalCps)}
           onChange={(v) => set('maxTotalCps', Number(v))}
-          options={[{ value: '50', label: '50' }, { value: '100', label: '100' }, { value: '0', label: t('settings.unlimited') }]}
+          options={[{ value: '50', label: '50' }, { value: '100', label: '100' }, { value: '200', label: '200' }, { value: '0', label: t('settings.unlimited') }]}
         />
       </Row>
     </section>

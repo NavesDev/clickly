@@ -21,7 +21,7 @@ export function SpeedSlider({ value, onChange, disabled }: { value: number; onCh
       </div>
       <Slider
         min={1}
-        max={50}
+        max={100}
         value={local}
         label={t('clicks.speed')}
         disabled={disabled}
@@ -32,7 +32,7 @@ export function SpeedSlider({ value, onChange, disabled }: { value: number; onCh
         }}
       />
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-muted)', margin: '6px 0 10px' }}>
-        <span>1</span><span>{disabled ? t('clicks.speedHeld') : t('clicks.human')}</span><span>50</span>
+        <span>1</span><span>{disabled ? t('clicks.speedHeld') : t('clicks.human')}</span><span>100</span>
       </div>
     </div>
   );

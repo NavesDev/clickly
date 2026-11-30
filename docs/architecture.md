@@ -97,7 +97,7 @@ The `HotIf` callbacks still check the foreground window when a key is pressed, s
   "master": { "enabled": true, "hotkey": "^!F6", "startDisabled": false },
   "settings": {
     "theme": "system", "language": "system", "sounds": true,
-    "notifyProfileSwitch": true, "maxTotalCps": 50, "sendMode": "input",
+    "notifyProfileSwitch": true, "maxTotalCps": 100, "sendMode": "input",
     "startWithWindows": false, "minimizeToTray": true,
     "autoSwitchProfile": true, "pauseOnFocusChange": true
   },

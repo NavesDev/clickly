@@ -13,7 +13,7 @@ describe('SettingsTab', () => {
     app = await renderApp();
     await app.user.click(screen.getByRole('tab', { name: /settings/i }));
     expect(screen.getByRole('combobox', { name: 'Theme' })).toHaveTextContent('Follow Windows');
-    expect(screen.getByRole('combobox', { name: 'Clicks-per-second limit' })).toHaveTextContent('50');
+    expect(screen.getByRole('combobox', { name: 'Clicks-per-second limit' })).toHaveTextContent('100');
     expect(screen.getByRole('combobox', { name: 'Send mode' })).toHaveTextContent('Standard');
     expect(screen.getByRole('switch', { name: 'Start with Windows' })).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByRole('switch', { name: 'Minimize to tray' })).toHaveAttribute('aria-checked', 'true');

@@ -31,11 +31,11 @@ Several clicks at once, per-game profiles, and hotkeys that get out of the way w
 
 ### Clicks
 - **Several clicks per profile, running at the same time.** Each has its own mouse button (left, middle, right, or double), speed, and hotkey. For example, attack with the left button and place blocks with the right button in Minecraft.
-- **Speed from 1 to 50 clicks per second**, with the interval shown in ms.
+- **Speed from 1 to 100 clicks per second**, with the interval shown in ms.
 - **Two hotkey modes:** press to turn on and off (**toggle**), or click only **while the key is held**.
 - **Per-click options:** click at a **fixed point** instead of at the cursor, **random jitter** (±15% on each interval), **hold the button down** instead of clicking, and **stop after N clicks**.
 - **Status panel** with start/stop all, the active profile, and live counters: clicks running, total clicks, and time.
-- **Accurate timing:** a single scheduler with 1 ms timer resolution, so 50 clicks per second really means 50.
+- **Accurate timing:** a single scheduler with 1 ms timer resolution, so 100 clicks per second really means 100.
 
 ### Profiles
 - A built-in **General profile** that works in any window, with no setup.
@@ -67,7 +67,7 @@ Every hotkey can be re-recorded. Clickly warns you when a key is one games commo
 
 ### Settings
 - **Light, dark, or follow Windows** theme; **English or Portuguese** (follows Windows by default); sound on toggle.
-- **Clicks-per-second limit** for the sum of all running clicks: 50 (default), 100, or unlimited. Above the limit, every speed is scaled down by the same ratio.
+- **Clicks-per-second limit** for the sum of all running clicks: 50, 100 (default), 200, or unlimited. Above the limit, every speed is scaled down by the same ratio.
 - **Compatibility send mode** for games that ignore regular clicks.
 - **Start with Windows**, **start disabled**, and **minimize to the tray**. The tray icon turns gray while Clickly is off, and its menu turns Clickly on or off.
 - **Updates:** Clickly checks for a new version when it starts, and from **Settings → Updates**. Updates are verified with SHA-256 before they are installed.

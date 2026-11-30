@@ -18,7 +18,7 @@ export interface Click {
   id: string;
   name: string;
   button: MouseButton;
-  /** Clicks per second, 1 to 50. */
+  /** Clicks per second, 1 to 100. */
   cps: number;
   /** AutoHotkey syntax, or "" when no hotkey is set. */
   hotkey: string;

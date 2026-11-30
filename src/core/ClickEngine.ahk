@@ -2,7 +2,7 @@
 ;
 ; One timer ticks every few ms with 1 ms system timer resolution, and each click tracks
 ; its next due time on QueryPerformanceCounter. Due times accumulate, so the average rate
-; is exact even though a timer tick is coarser than the interval at 50 clicks per second.
+; is exact even though a timer tick is coarser than the interval at 100 clicks per second.
 #Requires AutoHotkey v2.0
 
 class ClickEngine {
