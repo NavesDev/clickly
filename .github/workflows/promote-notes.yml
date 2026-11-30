@@ -1,6 +1,7 @@
 # Description of the test -> main pull request
 #
-# Promoting test to main is a pull request merged with a merge commit (not squash), so main keeps
+# Promoting test to main is a pull request merged with a merge commit (the only merge method main
+# allows, so a squash can't hide the changes), so main keeps
 # every commit and release-please writes one changelog line per change. This workflow fills the
 # pull request in on every push to test while it's open:
 # - the body follows .github/pull_request_template.md (summary with the next version, changes,

@@ -137,7 +137,7 @@ if ($Mode -eq 'test') {
   $out.Add('## Checklist')
   $out.Add('')
   $out.Add('- [ ] Every change was tried in Clickly Test')
-  $out.Add('- [ ] Merge with **Create a merge commit**, not squash: release-please turns each commit into a line of the release notes, and `test` then fast-forwards to `main`')
+  $out.Add('- [ ] Merge with **Create a merge commit** (the only option on `main`): release-please turns each commit into a line of the release notes, and `test` then fast-forwards to `main`')
   $out.Add('')
   $out.Add('<!-- Written by .github/workflows/promote-notes.yml from the commits on test. -->')
 }

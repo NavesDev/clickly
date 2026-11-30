@@ -3,7 +3,8 @@
 # 1. Every push to main runs release-please. It reads the Conventional Commits since the last
 #    release and opens a "chore: release x.y.z" pull request with the next version and the
 #    CHANGELOG.md entry (only when there is a feat or fix to release).
-# 2. This workflow merges that pull request right away, so every push to main with a feat or fix
+# 2. This workflow merges that pull request right away, with a merge commit (main allows only
+#    merge commits), so every push to main with a feat or fix
 #    becomes a release (architecture D12: changes are tried on the test channel first). To ship
 #    several changes as one release, gather them on the test branch and merge them in one go,
 #    with a merge commit (promote-notes.yml), so release-please sees every commit.
@@ -82,7 +83,7 @@ jobs:
           fi
           for n in $numbers; do
             echo "Merging release pull request #$n"
-            gh pr merge "$n" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+            gh pr merge "$n" --repo "$GITHUB_REPOSITORY" --merge --delete-branch
           done
           sleep 5   # let the API report the pull request as merged
           echo "merged=true" >> "$GITHUB_OUTPUT"
