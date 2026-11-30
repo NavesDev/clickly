@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/NavesDev/clickly/compare/v1.1.0...v1.1.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* build the installer for x.y.0 versions ([#13](https://github.com/NavesDev/clickly/issues/13)) ([7fb2a6a](https://github.com/NavesDev/clickly/commit/7fb2a6a997499ecb3ac6527c7d064f312012919e))
+
 ## [1.1.0](https://github.com/NavesDev/clickly/compare/v1.0.3...v1.1.0) (2026-11-30)
 
 
