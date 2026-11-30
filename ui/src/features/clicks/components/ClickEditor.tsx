@@ -50,17 +50,19 @@ export function ClickEditor({ click, canRemove, picking }: { click: Click; canRe
       <SectionTitle>{t('clicks.button')}</SectionTitle>
       <ButtonPicker value={click.button} onChange={(button) => set({ button })} />
 
-      <SpeedSlider value={click.cps} onChange={(cps) => set({ cps })} />
+      <SpeedSlider value={click.cps} onChange={(cps) => set({ cps })} disabled={click.hold} />
 
       <Row label={t('clicks.hotkey')} hint={t('clicks.hotkeyHint')}>
         <HotkeyChip target={{ kind: 'click', clickId: click.id }} hotkey={click.hotkey} name={click.name} />
       </Row>
       <ConflictWarning />
       <Row label={t('clicks.mode')}>
-        <Select aria-label={t('clicks.mode')} value={click.mode} onChange={(e) => set({ mode: e.target.value as HotkeyMode })}>
-          <option value="toggle">{t('mode.toggle')}</option>
-          <option value="hold">{t('mode.hold')}</option>
-        </Select>
+        <Select<HotkeyMode>
+          label={t('clicks.mode')}
+          value={click.mode}
+          onChange={(mode) => set({ mode })}
+          options={[{ value: 'toggle', label: t('mode.toggle') }, { value: 'hold', label: t('mode.hold') }]}
+        />
       </Row>
       <Row
         label={t('clicks.fixedPoint')}

@@ -1,4 +1,6 @@
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode, SelectHTMLAttributes } from 'react';
+import * as RadixSelect from '@radix-ui/react-select';
+import * as RadixSlider from '@radix-ui/react-slider';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
 import type { MouseButton } from '../types';
 import s from './ui.module.css';
 
@@ -72,8 +74,59 @@ export function Card({ selected, onSelect, icon, iconStyle, children }: {
   );
 }
 
-export function Select({ className, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cx(s.select, className)} {...rest} />;
+export interface SelectOption<T extends string> {
+  value: T;
+  label: ReactNode;
+}
+
+/** A dropdown in the shadcn/ui style, on Radix Select. Values can't be empty strings. */
+export function Select<T extends string>({ value, onChange, options, label, className }: {
+  value: T;
+  onChange: (value: T) => void;
+  options: SelectOption<T>[];
+  label: string;
+  className?: string;
+}) {
+  return (
+    <RadixSelect.Root value={value} onValueChange={(v) => onChange(v as T)}>
+      <RadixSelect.Trigger className={cx(s.select, className)} aria-label={label}>
+        <RadixSelect.Value />
+        <RadixSelect.Icon className={s.selectIcon}><Icon name="chevron-down" /></RadixSelect.Icon>
+      </RadixSelect.Trigger>
+      <RadixSelect.Portal>
+        <RadixSelect.Content className={s.selectContent} position="popper" sideOffset={6}>
+          <RadixSelect.Viewport className={s.selectViewport}>
+            {options.map((o) => (
+              <RadixSelect.Item key={o.value} value={o.value} className={s.selectItem}>
+                <RadixSelect.ItemText>{o.label}</RadixSelect.ItemText>
+                <RadixSelect.ItemIndicator className={s.selectCheck}><Icon name="check" /></RadixSelect.ItemIndicator>
+              </RadixSelect.Item>
+            ))}
+          </RadixSelect.Viewport>
+        </RadixSelect.Content>
+      </RadixSelect.Portal>
+    </RadixSelect.Root>
+  );
+}
+
+/** A single-thumb slider in the shadcn/ui style, on Radix Slider. */
+export function Slider({ value, onChange, min, max, step = 1, label, disabled }: {
+  value: number;
+  onChange: (value: number) => void;
+  min: number;
+  max: number;
+  step?: number;
+  label: string;
+  disabled?: boolean;
+}) {
+  return (
+    <RadixSlider.Root className={s.slider} disabled={disabled} value={[value]} min={min} max={max} step={step} onValueChange={([v]) => onChange(v)}>
+      <RadixSlider.Track className={s.sliderTrack}>
+        <RadixSlider.Range className={s.sliderRange} />
+      </RadixSlider.Track>
+      <RadixSlider.Thumb className={s.sliderThumb} aria-label={label} />
+    </RadixSlider.Root>
+  );
 }
 
 export const inputClass = s.input;
@@ -126,6 +179,35 @@ export function MouseButtonIcon({ button }: { button: MouseButton }) {
 export function mouseButtonIcon(button: MouseButton) {
   return BUTTON_ICONS[button];
 }
+
+/**
+ * Opens and closes its content with a height and fade animation. While closing, it keeps showing
+ * the last content and hides it from assistive technology, then unmounts it.
+ */
+export function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
+  const [mounted, setMounted] = useState(open);
+  const [expanded, setExpanded] = useState(false);
+  const last = useRef<ReactNode>(children);
+  if (open) last.current = children;
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      // One frame collapsed first, so the opening animates.
+      const id = requestAnimationFrame(() => setExpanded(true));
+      return () => cancelAnimationFrame(id);
+    }
+    setExpanded(false);
+    const timer = setTimeout(() => setMounted(false), COLLAPSE_MS);
+    return () => clearTimeout(timer);
+  }, [open]);
+  if (!mounted && !open) return null;
+  return (
+    <div className={s.collapse} data-open={open && expanded} aria-hidden={!open || undefined}>
+      <div className={s.collapseInner}>{open ? children : last.current}</div>
+    </div>
+  );
+}
+const COLLAPSE_MS = 260;
 
 export function SectionTitle({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return <p className="sectionTitle" style={style}>{children}</p>;

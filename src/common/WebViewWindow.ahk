@@ -13,7 +13,8 @@ class WebViewWindow {
     ;   uiFolder, page           folder with the built UI and the page to open in it (default index.html)
     ;   devUrl                   full URL of a Vite dev server page; used instead of uiFolder
     ;   dataDir                  WebView2 user data folder
-;   loaderDll                path of WebView2Loader.dll (see WebViewWindow.LoaderDll)
+    ;   folders                  more virtual hosts, [{ host, dir }], e.g. the game icons
+;   loaderDll               path of WebView2Loader.dll (see WebViewWindow.LoaderDll)
     __New(options) {
         o := options
         this.OnMessage := ""              ; fn(text), set by a bridge; text is the message as JSON
@@ -27,7 +28,16 @@ class WebViewWindow {
         this.gui.BackColor := WebViewWindow.SystemUsesDarkTheme() ? "232322" : "FFFFFF"
         this.gui.OnEvent("Size", ObjBindMethod(this, "OnSize"))
         this.gui.OnEvent("Close", (*) => (this.OnCloseRequest ? this.OnCloseRequest.Call() : ExitApp()))
+        this.resizable := resizable
+        if resizable {
+            ; A resizable window without a caption still gets a white strip at the top from Windows
+            ; (the top sizing frame). OnNcCalcSize removes only that part of the frame.
+            OnMessage(0x83, ObjBindMethod(this, "OnNcCalcSize"))   ; WM_NCCALCSIZE
+        }
         this.gui.Show(Format("w{} h{} Hide", o.width, o.height))
+        if resizable   ; SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE
+            DllCall("SetWindowPos", "Ptr", this.gui.Hwnd, "Ptr", 0, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x37)
+        WebViewWindow.RoundCorners(this.gui.Hwnd)
 
         loader := WebViewWindow.Opt(o, "loaderDll", "WebView2Loader.dll")
         try {
@@ -56,13 +66,16 @@ class WebViewWindow {
         settings.AreBrowserAcceleratorKeysEnabled := dev || !A_IsCompiled
 
         this.msgToken := this.wv.add_WebMessageReceived(ObjBindMethod(this, "OnWebMessage"))
+        ; Extra local folders the page may load files from, as { host, dir } (also with devUrl).
+        for m in WebViewWindow.Opt(o, "folders", [])
+            this.wv.SetVirtualHostNameToFolderMapping(m.host, m.dir, WebView2.HOST_RESOURCE_ACCESS_KIND.ALLOW)
         if dev {
             this.wv.Navigate(devUrl)
         } else {
             this.wv.SetVirtualHostNameToFolderMapping(o.host, o.uiFolder, WebView2.HOST_RESOURCE_ACCESS_KIND.ALLOW)
             this.wv.Navigate("https://" o.host "/" WebViewWindow.Opt(o, "page", "index.html"))
         }
-        this.wvc.Fill()
+        this.FitWebView()
         this.ready := true
     }
 
@@ -79,7 +92,7 @@ class WebViewWindow {
 
     OnSize(gui, minMax, w, h) {
         if minMax != -1 && this.HasOwnProp("wvc")
-            try this.wvc.Fill()
+            try this.FitWebView()
     }
 
     ; The controller is created while the Gui is still hidden, so WebView2 starts with IsVisible = false.
@@ -88,10 +101,44 @@ class WebViewWindow {
     Show() {
         this.gui.Show()
         try this.wvc.IsVisible := true
-        try this.wvc.Fill()
+        try this.FitWebView()
         WinActivate("ahk_id " this.gui.Hwnd)
         try this.wvc.MoveFocus(0)
     }
+
+    ; The WebView covers the whole client area.
+    FitWebView() {
+        DllCall("GetClientRect", "Ptr", this.gui.Hwnd, "Ptr", rc := Buffer(16))
+        this.wvc.Bounds := rc
+    }
+
+    ; Matches the page's --surface colour (ui/src/shared/styles/tokens.css), shown while the page loads.
+    SetDark(dark) {
+        color := dark ? "232322" : "FFFFFF"
+        if this.gui.BackColor != color
+            this.gui.BackColor := color
+    }
+
+    ; Windows keeps its normal frame (thin border, shadow, rounded corners, resizing from the sides
+    ; and the bottom), and only the top frame, which shows as a white strip without a caption, is
+    ; given to the client area. This is how Windows Terminal does it.
+    OnNcCalcSize(wParam, lParam, msg, hwnd) {
+        if hwnd != this.gui.Hwnd || !wParam
+            return
+        top := NumGet(lParam, 4, "Int")
+        DllCall("DefWindowProc", "Ptr", hwnd, "UInt", msg, "Ptr", wParam, "Ptr", lParam)
+        if !WebViewWindow.IsMaximized(hwnd)   ; maximized, the default keeps it inside the screen
+            NumPut("Int", top, lParam, 4)
+        return 0
+    }
+
+    ; Windows 11: rounded corners like any other app window (ignored on Windows 10).
+    static RoundCorners(hwnd) {
+        pref := 2   ; DWMWCP_ROUND
+        try DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 33, "Int*", &pref, "UInt", 4)
+    }
+
+    static IsMaximized(hwnd) => DllCall("IsZoomed", "Ptr", hwnd)
 
     ; Hidden in the tray: also hide the WebView so it stops rendering.
     Hide() {

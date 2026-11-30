@@ -32,7 +32,7 @@ A disabled game profile is never used, so that game falls through to rule 3.
 - Each click has:
   - a name;
   - a mouse button: `Left`, `Middle`, `Right`, or `Double` (two left clicks);
-  - a speed from 1 to 50 clicks per second;
+  - a speed from 1 to 100 clicks per second;
   - a hotkey;
   - a hotkey mode;
   - the options below.
@@ -79,7 +79,7 @@ A disabled game profile is never used, so that game falls through to rule 3.
 
 ### R6. Safety
 
-- The **clicks-per-second limit** applies to the **sum** of all running clicks. It can be 50 (default), 100, or unlimited. If the sum exceeds the limit, every speed is scaled down by the same ratio.
+- The **clicks-per-second limit** applies to the **sum** of all running clicks. It can be 50, 100 (default), 200, or unlimited. If the sum exceeds the limit, every speed is scaled down by the same ratio.
 
 ## Screens
 
@@ -100,7 +100,7 @@ The title bar holds the name, the version, the master switch, and the pin-on-top
 | Language | Follow Windows (English or Portuguese) |
 | Sound on toggle | On |
 | Profile-switch notice | On |
-| Clicks-per-second limit | 50 |
+| Clicks-per-second limit | 100 |
 | Send mode | Standard (Compatibility for games that ignore clicks) |
 | Start with Windows | Off |
 | Start disabled | Off |

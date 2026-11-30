@@ -1,14 +1,16 @@
 ; ClickEngine: a single scheduler that sends every running click (architecture D3).
 ;
-; One timer ticks every few ms with 1 ms system timer resolution, and each click tracks
-; its next due time on QueryPerformanceCounter. Due times accumulate, so the average rate
-; is exact even though a timer tick is coarser than the interval at 50 clicks per second.
+; One timer ticks every few ms (asking for 1 ms system timer resolution), and each click
+; tracks its next due time on QueryPerformanceCounter. Due times accumulate and a tick sends
+; every click that came due, so the average rate is exact even when Windows only ticks every
+; 15.6 ms, which is coarser than the 10 ms interval at 100 clicks per second.
 #Requires AutoHotkey v2.0
 
 class ClickEngine {
     static TICK_MS := 5
     static JITTER := 0.15          ; ±15% (rule R2)
     static EVENT_MOUSE_DELAY := 5  ; Compatibility mode
+    static MAX_LAG_MS := 50        ; further behind than this, resync instead of catching up
 
     __New(state) {
         this.state := state
@@ -19,6 +21,8 @@ class ClickEngine {
         this.lastElapsed := 0      ; ms, kept after a run ends so the UI still shows it
         this.timerOn := false
         this.tickFn := ObjBindMethod(this, "Tick")
+        ; Whether a mouse button is logically down. Tests replace it.
+        this.isDown := (c) => GetKeyState(ClickEngine.KeyName(c.button))
         ; Sends the actual mouse event. Tests replace it to record calls instead.
         this.sender := ObjBindMethod(this, "SendReal")
     }
@@ -55,10 +59,12 @@ class ClickEngine {
             this.runStartedAt := now
             this.lastElapsed := 0
         }
-        this.running[click.id] := { click: click, due: now, runCount: 0 }
+        ; held: the button that was pressed, so Stop releases that same one even if the click changed since.
+        held := click.hold ? { id: click.id, button: click.button, fixedPoint: "" } : ""
+        this.running[click.id] := { click: click, due: now, runCount: 0, held: held }
         if !this.counts.Has(click.id)
             this.counts[click.id] := 0
-        if click.hold
+        if held
             this.sender.Call(click, "Down")     ; hold button: pressed until stopped
         this.SyncTimer()
     }
@@ -67,8 +73,8 @@ class ClickEngine {
         if !this.running.Has(id)
             return
         entry := this.running.Delete(id)
-        if entry.click.hold
-            this.sender.Call(entry.click, "Up")  ; the button must always be released
+        if entry.held
+            this.sender.Call(entry.held, "Up")   ; the button must always be released
         if !this.running.Count
             this.lastElapsed := ClickEngine.Now() - this.runStartedAt
         this.SyncTimer()
@@ -90,24 +96,34 @@ class ClickEngine {
         now := ClickEngine.Now()
         cpsList := []
         for id, e in this.running
-            if !e.click.hold
+            if !e.held
                 cpsList.Push(e.click.cps)
         factor := ClickEngine.ScaleFactor(cpsList, this.state.settings.maxTotalCps)
         finished := []
         for id, e in this.running {
             c := e.click
-            if c.hold || now < e.due
+            if e.held {
+                ; A physical click of the same button releases it: press it again so it stays held.
+                if !this.isDown.Call(e.held)
+                    this.sender.Call(e.held, "Down")
                 continue
-            this.sender.Call(c, "Click")
-            e.runCount++
-            this.counts[id] := this.counts.Get(id, 0) + 1
-            this.total++
-            interval := ClickEngine.Interval(c.cps, factor, c.jitter)
-            e.due += interval
-            if e.due < now                       ; fell behind (e.g. the PC stalled): don't burst
-                e.due := now + interval
-            if c.stopAfter != "" && e.runCount >= c.stopAfter
-                finished.Push(id)
+            }
+            if now < e.due
+                continue
+            if now - e.due > ClickEngine.MAX_LAG_MS   ; fell far behind (e.g. the PC stalled): don't burst
+                e.due := now
+            ; A tick can be as coarse as 15.6 ms, so send every click that came due since the last one.
+            while now >= e.due {
+                this.sender.Call(c, "Click")
+                e.runCount++
+                this.counts[id] := this.counts.Get(id, 0) + 1
+                this.total++
+                e.due += ClickEngine.Interval(c.cps, factor, c.jitter)
+                if c.stopAfter != "" && e.runCount >= c.stopAfter {
+                    finished.Push(id)
+                    break
+                }
+            }
         }
         for id in finished {
             this.Stop(id)
@@ -115,13 +131,10 @@ class ClickEngine {
         }
     }
 
-    ; Runs the timer only while a non-hold click is running, and holds 1 ms timer
-    ; resolution only while needed, to save battery.
+    ; Runs the timer while any click is running (held buttons are checked on each tick too), and
+    ; holds 1 ms timer resolution only while needed, to save battery.
     SyncTimer() {
-        needed := false
-        for id, e in this.running
-            if !e.click.hold
-                needed := true
+        needed := this.running.Count > 0
         if needed && !this.timerOn {
             DllCall("winmm\timeBeginPeriod", "UInt", 1)
             SetTimer(this.tickFn, ClickEngine.TICK_MS)
@@ -132,6 +145,8 @@ class ClickEngine {
             this.timerOn := false
         }
     }
+
+    static KeyName(button) => button = "middle" ? "MButton" : button = "right" ? "RButton" : "LButton"
 
     ; action is "Click", "Down", or "Up".
     SendReal(c, action) {

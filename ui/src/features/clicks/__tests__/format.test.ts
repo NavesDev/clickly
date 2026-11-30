@@ -8,9 +8,10 @@ describe('clicks format', () => {
     expect(intervalMs(7)).toBe(143);
   });
 
-  it('clamps cps to 1..50', () => {
+  it('clamps cps to 1..100', () => {
     expect(clampCps(0)).toBe(1);
-    expect(clampCps(99)).toBe(50);
+    expect(clampCps(99)).toBe(99);
+    expect(clampCps(250)).toBe(100);
     expect(clampCps(12.6)).toBe(13);
     expect(clampCps(Number.NaN)).toBe(1);
   });

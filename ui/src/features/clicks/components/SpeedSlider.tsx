@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useT } from '../../../shared/i18n';
-import { SectionTitle } from '../../../shared/ui';
+import { SectionTitle, Slider } from '../../../shared/ui';
 import { clampCps, intervalMs } from '../utils/format';
 
 /** Clicks per second slider plus the interval in ms. */
-export function SpeedSlider({ value, onChange }: { value: number; onChange: (cps: number) => void }) {
+/** disabled: the click keeps its button pressed, so the speed is not used. */
+export function SpeedSlider({ value, onChange, disabled }: { value: number; onChange: (cps: number) => void; disabled?: boolean }) {
   const t = useT();
   // Local value keeps dragging smooth while the core round-trips the change.
   const [local, setLocal] = useState(value);
@@ -18,22 +19,20 @@ export function SpeedSlider({ value, onChange }: { value: number; onChange: (cps
           <span style={{ color: 'var(--text-muted)' }}>{t('clicks.perSecond')} · {intervalMs(local)} ms</span>
         </p>
       </div>
-      <input
-        type="range"
+      <Slider
         min={1}
-        max={50}
-        step={1}
+        max={100}
         value={local}
-        aria-label={t('clicks.speed')}
-        style={{ width: '100%' }}
-        onChange={(e) => {
-          const cps = clampCps(Number(e.target.value));
+        label={t('clicks.speed')}
+        disabled={disabled}
+        onChange={(v) => {
+          const cps = clampCps(v);
           setLocal(cps);
           onChange(cps);
         }}
       />
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-muted)', margin: '6px 0 10px' }}>
-        <span>1</span><span>{t('clicks.human')}</span><span>50</span>
+        <span>1</span><span>{disabled ? t('clicks.speedHeld') : t('clicks.human')}</span><span>100</span>
       </div>
     </div>
   );

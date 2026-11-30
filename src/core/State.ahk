@@ -11,16 +11,16 @@ class Model {
     static THEMES := ["system", "light", "dark"]
     static LANGUAGES := ["system", "en", "pt-BR"]
     static SEND_MODES := ["input", "event"]
-    static CPS_LIMITS := [0, 50, 100]          ; 0 means unlimited (rule R6)
+    static CPS_LIMITS := [0, 50, 100, 200]         ; 0 means unlimited (rule R6)
     static GAME_KEYS := ["W", "A", "S", "D", "E", "Q", "Space", "Shift"]  ; rule R4
     static GLOBAL_HOTKEYS := ["panic", "markPoint", "faster", "slower"]
     static MIN_CPS := 1
-    static MAX_CPS := 50
+    static MAX_CPS := 100
     static MAX_NAME := 40
 
     static DefaultSettings() => {
-        theme: "system", language: "system", sounds: true, notifyProfileSwitch: true,
-        maxTotalCps: 50, sendMode: "input", startWithWindows: false, minimizeToTray: true,
+        theme: "system", language: "system", sounds: false, notifyProfileSwitch: true,
+        maxTotalCps: 100, sendMode: "input", startWithWindows: false, minimizeToTray: true,
         autoSwitchProfile: true, pauseOnFocusChange: true, warnConflicts: true
     }
 
@@ -244,6 +244,8 @@ class State {
             this.master.enabled := false          ; rule R5: "Start disabled"
         this.focusedExe := ""
         this.lastGameExe := ""                    ; last focused window that isn't Clickly or the shell
+        this.lastGamePath := ""                   ; and its executable's full path (for its icon)
+        this.icons := ""                          ; GameIcons, attached by the app
         this.activeId := ""
         this.editing := { profileId: "general", clickId: "" }
         this.recording := ""
@@ -261,9 +263,20 @@ class State {
     }
 
     ; Services are attached after construction because they need the state themselves.
-    Attach(engine, hotkeys := "") {
+    Attach(engine, hotkeys := "", icons := "") {
         this.engine := engine
         this.hotkeys := hotkeys
+        this.icons := icons
+    }
+
+    ; Saves the icon of a game profile's executable the first time it is seen (GameIcons).
+    CaptureIcon(exe, path) {
+        if this.icons = "" || exe = "" || path = ""
+            return false
+        for p in this.profiles
+            if !p.builtin && p.exe = exe
+                return this.icons.Capture(exe, path)
+        return false
     }
 
     ; ── Change events ──────────────────────────────────────────────────────
@@ -502,6 +515,7 @@ class State {
         p := { id: this.NewId("p_"), name: name, builtin: false, enabled: true, exe: exe,
             clicks: [Model.DefaultClick(this.NewId("c"), "Click", "F6")] }
         this.profiles.Push(p)
+        this.CaptureIcon(exe, this.lastGamePath)
         this.SetNotice("gameLinked", name)
         this.SetEditing(p.id, "")
         this.Recompute()
@@ -675,11 +689,13 @@ class State {
 
     ; ── Focus (D5) ─────────────────────────────────────────────────────────
 
-    SetFocusedExe(exe, own := false) {
+    ; path: the executable's full path, used once per game to save its icon.
+    SetFocusedExe(exe, own := false, path := "") {
         if !own && exe != "" && !Model.Has(State.SHELL_EXES, exe)
-            this.lastGameExe := exe
+            this.lastGameExe := exe, this.lastGamePath := path
+        newIcon := !own && this.CaptureIcon(exe, path)
         if exe = this.focusedExe
-            return
+            return newIcon ? this.Changed() : ""
         this.focusedExe := exe
         this.Recompute()
         this.Changed()
@@ -794,8 +810,11 @@ class State {
                     "mode", c.mode, "jitter", State.B(c.jitter), "hold", State.B(c.hold),
                     "fixedPoint", c.fixedPoint = "" ? JSON.null : Map("x", c.fixedPoint.x, "y", c.fixedPoint.y),
                     "stopAfter", State.N(c.stopAfter)))
-            list.Push(Map("id", p.id, "name", p.name, "builtin", State.B(p.builtin), "enabled", State.B(p.enabled),
-                "exe", State.N(p.exe), "clicks", clicks))
+            m := Map("id", p.id, "name", p.name, "builtin", State.B(p.builtin), "enabled", State.B(p.enabled),
+                "exe", State.N(p.exe), "clicks", clicks)
+            if forUi
+                m["icon"] := State.N(this.icons != "" ? this.icons.Url(p.exe) : "")
+            list.Push(m)
         }
         return list
     }
@@ -821,8 +840,7 @@ class State {
         for c in p.clicks
             if c.id == clickId
                 id := c.id
-        if id = "" && p.clicks.Length
-            id := p.clicks[1].id
+        ; No click is opened until the user picks one ("" closes the editor).
         this.editing := { profileId: p.id, clickId: id }
     }
 
@@ -840,10 +858,10 @@ class State {
         return Model.UniqueId(prefix, ids)
     }
 
-    ; "Sound on toggle". The beep runs on its own timer so it never delays a hotkey.
+    ; "Sound on toggle" (off by default). Sounds.Play is asynchronous, so it never delays a hotkey.
     Feedback(on) {
         if this.settings.sounds && !State.silent
-            SetTimer(() => SoundBeep(on ? 1400 : 900, 35), -1)
+            Sounds.Play(on)
     }
 
     static silent := false

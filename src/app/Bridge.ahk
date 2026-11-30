@@ -92,12 +92,19 @@ class Bridge {
     }
 
     OnChange(info) {
+        this.window.SetDark(this.IsDark())
         this.SendState()
         running := this.state.IsRunning()
         if running && !this.ticking
             SetTimer(this.tickFn, Bridge.TICK_MS), this.ticking := true
         else if !running && this.ticking
             SetTimer(this.tickFn, 0), this.ticking := false
+    }
+
+    ; The window's own background shows around the page, so it follows the app's theme.
+    IsDark() {
+        theme := this.state.settings.theme
+        return theme = "system" ? WebViewWindow.SystemUsesDarkTheme() : theme = "dark"
     }
 
     SendState() {

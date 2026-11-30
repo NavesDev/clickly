@@ -13,18 +13,28 @@ export function AppearanceSection() {
     <section>
       <SectionTitle>{t('settings.appearance')}</SectionTitle>
       <Row label={t('settings.theme')} flush>
-        <Select aria-label={t('settings.theme')} value={st.theme} onChange={(e) => set('theme', e.target.value as Theme)}>
-          <option value="system">{t('settings.theme.system')}</option>
-          <option value="light">{t('settings.theme.light')}</option>
-          <option value="dark">{t('settings.theme.dark')}</option>
-        </Select>
+        <Select<Theme>
+          label={t('settings.theme')}
+          value={st.theme}
+          onChange={(v) => set('theme', v)}
+          options={[
+            { value: 'system', label: t('settings.theme.system') },
+            { value: 'light', label: t('settings.theme.light') },
+            { value: 'dark', label: t('settings.theme.dark') },
+          ]}
+        />
       </Row>
       <Row label={t('settings.language')}>
-        <Select aria-label={t('settings.language')} value={st.language} onChange={(e) => set('language', e.target.value as Language)}>
-          <option value="system">{t('settings.language.system')}</option>
-          <option value="en">English</option>
-          <option value="pt-BR">Português</option>
-        </Select>
+        <Select<Language>
+          label={t('settings.language')}
+          value={st.language}
+          onChange={(v) => set('language', v)}
+          options={[
+            { value: 'system', label: t('settings.language.system') },
+            { value: 'en', label: 'English' },
+            { value: 'pt-BR', label: 'Português' },
+          ]}
+        />
       </Row>
       <Row label={t('settings.sounds')}>
         <Switch checked={st.sounds} onChange={(v) => set('sounds', v)} label={t('settings.sounds')} />
@@ -44,11 +54,12 @@ export function SafetySection() {
     <section>
       <SectionTitle style={{ marginTop: 28 }}>{t('settings.safety')}</SectionTitle>
       <Row label={t('settings.limit')} hint={t('settings.limitHint')} flush>
-        <Select aria-label={t('settings.limit')} value={String(st.maxTotalCps)} onChange={(e) => set('maxTotalCps', Number(e.target.value))}>
-          <option value="50">50</option>
-          <option value="100">100</option>
-          <option value="0">{t('settings.unlimited')}</option>
-        </Select>
+        <Select
+          label={t('settings.limit')}
+          value={String(st.maxTotalCps)}
+          onChange={(v) => set('maxTotalCps', Number(v))}
+          options={[{ value: '50', label: '50' }, { value: '100', label: '100' }, { value: '200', label: '200' }, { value: '0', label: t('settings.unlimited') }]}
+        />
       </Row>
     </section>
   );
@@ -62,10 +73,12 @@ export function SystemSection() {
     <section>
       <SectionTitle style={{ marginTop: 28 }}>{t('settings.system')}</SectionTitle>
       <Row label={t('settings.sendMode')} hint={t('settings.sendModeHint')} flush>
-        <Select aria-label={t('settings.sendMode')} value={st.sendMode} onChange={(e) => set('sendMode', e.target.value as SendMode)}>
-          <option value="input">{t('settings.sendMode.input')}</option>
-          <option value="event">{t('settings.sendMode.event')}</option>
-        </Select>
+        <Select<SendMode>
+          label={t('settings.sendMode')}
+          value={st.sendMode}
+          onChange={(v) => set('sendMode', v)}
+          options={[{ value: 'input', label: t('settings.sendMode.input') }, { value: 'event', label: t('settings.sendMode.event') }]}
+        />
       </Row>
       <Row label={t('settings.startWithWindows')}>
         <Switch checked={st.startWithWindows} onChange={(v) => set('startWithWindows', v)} label={t('settings.startWithWindows')} />

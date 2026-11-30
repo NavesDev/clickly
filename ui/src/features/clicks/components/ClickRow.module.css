@@ -10,8 +10,23 @@
   width: 100%;
   background: transparent;
   text-align: left;
+  position: relative;
+  transition: background .15s, border-color .15s;
 }
-.row.selected { border: 2px solid var(--border-accent); padding: 11.5px 13.5px; }
+.row:hover { background: var(--bg-neutral); }
+.row:focus-visible { outline: none; border-color: var(--border-strong); }
+/* Selected: a soft fill and an accent bar on the left, instead of a heavy outline. */
+.row.selected { background: var(--bg-neutral); border-color: var(--border-strong); }
+.row.selected::before {
+  content: "";
+  position: absolute;
+  left: -0.5px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--fill-accent);
+}
 .row.running { background: var(--bg-success); }
 .main { flex: 1; min-width: 0; }
 .name { margin: 0; font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -33,3 +48,9 @@
 }
 .play:hover { background: var(--bg-neutral); }
 .play.on { background: var(--fill-danger); color: var(--on-danger); border: none; }
+.row.selected::before { animation: barIn .22s ease-out; }
+@keyframes barIn { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.row:active { transform: scale(.995); }
+.row { transition: background .15s, border-color .15s, transform .1s; }
+.play { transition: background .15s, color .15s, transform .1s; }
+.play:active { transform: scale(.92); }

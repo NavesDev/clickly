@@ -1,103 +1,161 @@
+<div align="center">
+
+<img src="docs/images/logo.svg" width="96" height="96" alt="Clickly logo">
+
 # Clickly
 
-A modern, open-source auto clicker for Windows, built with [AutoHotkey v2](https://github.com/AutoHotkey/AutoHotkey).
+**A modern, open-source auto clicker for Windows.**<br>
+Several clicks at once, per-game profiles, and hotkeys that get out of the way when you don't need them.
 
-> Work in progress.
+[![Latest release](https://img.shields.io/github/v/release/NavesDev/clickly?label=release&color=2f6fd6)](https://github.com/NavesDev/clickly/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2f6fd6)](LICENSE)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-2f6fd6)
+![AutoHotkey v2](https://img.shields.io/badge/AutoHotkey-v2-2f6fd6)
 
-## Planned features
+[**Download**](https://github.com/NavesDev/clickly/releases/latest) ·
+[Features](#features) ·
+[How it works](#how-profiles-work) ·
+[Development](#development) ·
+[Changelog](CHANGELOG.md)
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/click-light.png">
+  <img src="docs/images/click-dark.png" width="720" alt="Clickly's Click tab: two clicks running in the Minecraft profile, with live counters and the click editor open">
+</picture>
+
+</div>
+
+## Features
 
 ### Clicks
-- Multiple clicks per profile, each with its own mouse button (left, middle, right, or double), speed, and hotkey. They can run at the same time, for example attacking with the left button and placing blocks with the right button in Minecraft.
-- Hotkey mode: **toggle** or **hold to click**.
-- Speed in clicks per second (1 to 50), with the interval shown in ms.
-- Fixed point, random interval jitter, hold the button down, and stop after N clicks.
-- Status panel with active clicks, total clicks, and running time.
+- **Several clicks per profile, running at the same time.** Each has its own mouse button (left, middle, right, or double), speed, and hotkey. For example, attack with the left button and place blocks with the right button in Minecraft.
+- **Speed from 1 to 100 clicks per second**, with the interval shown in ms.
+- **Two hotkey modes:** press to turn on and off (**toggle**), or click only **while the key is held**.
+- **Per-click options:** click at a **fixed point** instead of at the cursor, **random jitter** (±15% on each interval), **hold the button down** instead of clicking, and **stop after N clicks**.
+- **Status panel** with start/stop all, the active profile, and live counters: clicks running, total clicks, and time.
+- **Accurate timing:** a single scheduler with 1 ms timer resolution, so 100 clicks per second really means 100.
 
 ### Profiles
-- A built-in **General profile** that works in any window, with no setup needed.
-- Optional per-game profiles, linked by executable (e.g. `javaw.exe`). A game's profile takes over while its window is focused, and the General profile comes back when you leave.
-- Every profile can be turned on or off. A disabled game profile makes that game use the General profile.
-- Automatic pause when you switch windows (Alt+Tab).
+- A built-in **General profile** that works in any window, with no setup.
+- **Per-game profiles**, linked to the game's executable (e.g. `javaw.exe`) with one click on **Link open game**. Each profile shows the game's real icon, taken from its `.exe`.
+- The game's profile **takes over while its window is focused**, and the General profile comes back when you leave. An optional notice shows which profile is now in use.
+- Every profile can be turned on or off. A disabled game profile makes that game fall back to the General profile.
+- **Pause on window switch:** Alt+Tab stops every running click.
+- Export your profiles to a file.
+
+<p align="center">
+  <img src="docs/images/profiles.png" width="49%" alt="Profiles tab: General, Minecraft (in use), Cookie Clicker and Roblox (off)">
+  <img src="docs/images/hotkeys.png" width="49%" alt="Hotkeys tab: click hotkeys for the Minecraft profile and the global hotkeys">
+</p>
 
 ### Hotkeys
-- A master **On / Off** switch (default `Ctrl+Alt+F6`). While it's off, no hotkey works and the keys stay free for the game.
-- Panic key (`Esc`): stops every click.
-- Keyboard shortcuts to set the fixed point and to raise or lower the speed.
-- Every key can be re-recorded, with a warning when it conflicts with common game keys.
+| Action | Default | What it does |
+|---|---|---|
+| Turn Clickly on or off | `Ctrl+Alt+F6` | The **master switch**. While Clickly is off, no click hotkey works and the keys go back to the game. Works even while off. |
+| Panic | `Esc` | Stops every click. The key still reaches the game, so it still opens the pause menu. |
+| Set fixed point | `Ctrl+F6` | Saves the mouse position to the selected click. |
+| Faster / slower | `Ctrl+↑` / `Ctrl+↓` | ±1 click per second on the selected click. |
+
+Every hotkey can be re-recorded. Clickly warns you when a key is one games commonly use (`W A S D E Q Space Shift`), and two clicks in the same profile can't share a hotkey.
+
+<p align="center">
+  <img src="docs/images/off.png" width="49%" alt="Clickly turned off: a banner says no hotkey works and the keys are free for the game">
+  <img src="docs/images/settings.png" width="49%" alt="Settings tab: appearance, safety and system settings">
+</p>
 
 ### Settings
-- Light, dark, or system theme; language; sounds.
-- Maximum total clicks per second (the sum of all running clicks).
-- **Compatibility** send mode for games that ignore regular clicks.
-- Start with Windows, start disabled, and minimize to the tray.
+- **Light, dark, or follow Windows** theme; **English or Portuguese** (follows Windows by default); sound on toggle.
+- **Clicks-per-second limit** for the sum of all running clicks: 50, 100 (default), 200, or unlimited. Above the limit, every speed is scaled down by the same ratio.
+- **Compatibility send mode** for games that ignore regular clicks.
+- **Start with Windows**, **start disabled**, and **minimize to the tray**. The tray icon turns gray while Clickly is off, and its menu turns Clickly on or off.
+- **Updates:** Clickly checks for a new version when it starts, and from **Settings → Updates**. Updates are verified with SHA-256 before they are installed.
 
-## Documentation
-- [Specification](docs/specification.md): what Clickly does.
-- [Architecture](docs/architecture.md): how it's built.
-- [Interactive mockup](docs/mockup/index.html): open it in a browser.
+## Download and install
 
-## Download
-Get `ClicklySetup.exe` from the [latest release](https://github.com/NavesDev/clickly/releases/latest).
-Each release also has `ClicklySetup.exe.sha256` to check the download. What changed is in the
-[changelog](CHANGELOG.md). Clickly checks for updates when it starts, and from **Settings → Updates**.
+1. Download **`ClicklySetup.exe`** from the [latest release](https://github.com/NavesDev/clickly/releases/latest).
+2. Run it and click **Install**. It installs **for your user only, with no admin rights**, and adds Clickly to *Installed apps*, so you can repair or uninstall it from there.
+
+<p align="center">
+  <img src="docs/images/setup-welcome.png" width="480" alt="Clickly Setup welcome screen">
+</p>
+
+Each release also has `ClicklySetup.exe.sha256` to check the download:
+```powershell
+(Get-FileHash .\ClicklySetup.exe -Algorithm SHA256).Hash
+```
+
+**Requirements:** Windows 10 or 11 and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (preinstalled on Windows 11; Setup tells you if it's missing). You don't need AutoHotkey.
+
+> [!WARNING]
+> On Windows 11 with **Smart App Control** on, Windows blocks unsigned executables, including `ClicklySetup.exe` and `Clickly.exe`, until the builds are code-signed.
 
 ### Test builds
-Every push to the `test` branch publishes **Clickly Test** as a
-[pre-release](https://github.com/NavesDev/clickly/releases) (`ClicklyTestSetup.exe`). It installs next
-to Clickly with its own settings, and updates from the newest test pre-release. These builds aren't
-tested yet: use them to try changes before they reach a stable release. Only one of the two runs at a time.
+Every change that lands on the `test` branch is published as **Clickly Test**, a [pre-release](https://github.com/NavesDev/clickly/releases) with `ClicklyTestSetup.exe`. It installs next to Clickly with its own settings, and updates from the newest test pre-release. Test builds haven't been approved yet: use them to try changes before they reach a stable release. Only one of the two runs at a time, since both use the same hotkeys.
 
-## Requirements
-- Windows 10 or 11
-- [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (preinstalled on Windows 11)
+## How profiles work
 
-### For development
-- [AutoHotkey v2](https://www.autohotkey.com/) for the core (`src/`)
-- [Node.js](https://nodejs.org/) for the React + TypeScript UI (`ui/`)
+When the focused window changes, Clickly picks the active profile:
+
+1. If the master switch is **off**, no profile is active, and every key is free for the game.
+2. If the window belongs to a game whose profile is **on**, that profile is active.
+3. Otherwise, the **General profile** is active, if it's on.
+
+Only the active profile's hotkeys work, so the same key (say `F6`) can do different things in different games.
 
 ## Development
 
+Clickly is an **AutoHotkey v2** core that hosts a **React + TypeScript** UI in WebView2. The core owns all the state and the rules; the UI only renders state snapshots and sends commands.
+
+```
+src/        AutoHotkey core: state, click engine, hotkeys, focus watcher, config, updater; window and tray
+setup/      the installer (ClicklySetup.exe)
+ui/         React + TypeScript + Vite: the app UI (index.html) and the Setup UI (setup.html)
+tests/      core and installer tests
+build/      build script, icons, sounds
+docs/       specification, architecture, mockups
+```
+
+You need [AutoHotkey v2](https://www.autohotkey.com/) for the core and [Node.js](https://nodejs.org/) for the UI.
+
+### UI
+The UI runs in a regular browser against a **mock core**, with no AutoHotkey needed. A bar at the top simulates which window is focused.
 ```powershell
 cd ui
 npm install
-npm run dev        # UI in a browser against the mock core, http://localhost:5173
-npm test           # UI tests (Vitest + React Testing Library)
-npm run build      # ui/dist, loaded by the app
-npm run dev:setup  # Setup UI against a simulated installer, http://localhost:5175/setup.html
-                   #   ?installed=0.9.0  ?uninstall  ?running  simulate those cases
+npm run dev          # app UI, http://localhost:5173
+npm run dev:setup    # Setup UI, http://localhost:5175/setup.html  (?installed=0.9.0, ?uninstall, ?running)
+npm test             # Vitest + React Testing Library
+npm run build        # ui/dist, loaded by the app
 npm run build:setup  # ui/dist-setup, loaded by Setup
 ```
 
+### Core, installer and build
 ```powershell
-AutoHotkey64.exe src\Clickly.ahk            # the real app, using ui\dist
-AutoHotkey64.exe src\Clickly.ahk --dev      # the real core with the Vite dev server
-AutoHotkey64.exe setup\ClicklySetup.ahk     # the real installer: installs build\out\Clickly.exe for your user
-AutoHotkey64.exe /ErrorStdOut tests\run.ahk # core and installer tests (exit code = failures)
+AutoHotkey64.exe src\Clickly.ahk                 # the real app, using ui\dist
+AutoHotkey64.exe src\Clickly.ahk --dev           # the real core with the Vite dev server
+AutoHotkey64.exe setup\ClicklySetup.ahk          # the real installer: installs build\out\Clickly.exe for your user
+AutoHotkey64.exe /ErrorStdOut tests\run.ahk      # core and installer tests (exit code = failures)
 powershell -ExecutionPolicy Bypass -File build\build.ps1   # Clickly.exe and ClicklySetup.exe (needs Ahk2Exe)
 ```
 
-The installer (`ClicklySetup.exe`) installs per user, without admin rights, and adds Clickly to
-"Installed apps". See D11 in the [architecture](docs/architecture.md).
+### Contributing and releases
+1. Work on a feature branch or directly on `test`.
+2. Push or merge into **`test`**. That publishes a Clickly Test pre-release, so the change can be installed and tried.
+3. Once the fixes pass and the change is approved, merge `test` into **`main`**.
 
-> On Windows 11 with **Smart App Control** on, Windows blocks unsigned executables, including
-> `AutoHotkey64.exe` and unsigned `Clickly.exe` and `ClicklySetup.exe`. See the Risks table in the architecture.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:` → minor, `fix:` → patch, `feat!:` → major). Every push to `main` with a `feat` or `fix` becomes a release on its own: [release-please](https://github.com/googleapis/release-please) bumps the version and the [changelog](CHANGELOG.md), tags it, and a Windows job builds `ClicklySetup.exe` and attaches it to the release with its SHA-256. To rebuild an existing release, run the **Release** workflow by hand with its tag.
 
-## Releases
-Releases are automated with [release-please](https://github.com/googleapis/release-please)
-(`.github/workflows/release.yml`):
+Code, comments and docs are in English. UI text lives in `ui/src/shared/i18n/` (`en.json`, `pt-BR.json`).
 
-1. Commits to `main` follow [Conventional Commits](https://www.conventionalcommits.org/):
-   `feat:` makes a minor release, `fix:` a patch, `feat!:` or a `BREAKING CHANGE:` footer a major one.
-2. release-please keeps a `chore: release x.y.z` pull request open with the next version and the
-   `CHANGELOG.md` entry, and bumps the version in `src/Clickly.ahk`, `setup/ClicklySetup.ahk` and
-   `ui/package.json` (the lines marked `x-release-please`).
-3. Merging that pull request tags the release and publishes it on GitHub. A Windows job then builds
-   `ClicklySetup.exe` with `build\build.ps1` and attaches it, with its SHA-256, to the release.
-
-To rebuild the files of an existing release, run the **Release** workflow by hand with its tag.
+### Documentation
+- [Specification](docs/specification.md): what Clickly does, rule by rule.
+- [Architecture](docs/architecture.md): how it's built, and why (decisions D1–D12).
+- [Interactive mockup](docs/mockup/index.html): open it in a browser.
 
 ## Disclaimer
-Online games with anti-cheat may ban accounts that use automated clicks. Check the game's rules before using Clickly.
+Online games with anti-cheat may ban accounts that use automated clicks. Clickly makes no attempt to bypass anti-cheat. Check the game's rules before using it.
 
 ## License
-[MIT](LICENSE)
+[MIT](LICENSE). Vendored libraries in `lib/` come from [thqby/ahk2_lib](https://github.com/thqby/ahk2_lib), also MIT.

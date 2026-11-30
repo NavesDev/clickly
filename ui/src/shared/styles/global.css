@@ -1,3 +1,7 @@
+/* Poppins ships with the app (no network at runtime): Latin subset, the three weights the UI uses. */
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
 @import './tokens.css';
 
 * { box-sizing: border-box; }
@@ -19,4 +23,34 @@ p { margin: 0; }
 input[type="text"], input[type="number"] { user-select: text; }
 /* Icons in rows and buttons are decorative. */
 .ti { line-height: 1; }
+/* Scrollbars: thin rounded thumb on a clear track, darker on hover. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  min-height: 40px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
 .sectionTitle { font-size: 12px; color: var(--text-muted); margin: 0 0 12px; }
+
+/* Basic motion: tab content and swapped panels fade in. */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.tabEnter { animation: fadeUp .22s ease-out; }
+.fadeIn { animation: fadeIn .2s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

@@ -1,6 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp } from '../../../test/renderApp';
+import { pick } from '../../../test/pick';
 import { formatElapsed } from '../utils/format';
 
 let app: Awaited<ReturnType<typeof renderApp>>;
@@ -32,21 +33,21 @@ describe('StatusPanel', () => {
   it('shows the detected game profile (R1)', async () => {
     app = await renderApp();
     expect(screen.getByText('General profile · F6 live')).toBeInTheDocument();
-    await app.user.selectOptions(screen.getByRole('combobox', { name: 'Simulate focused window' }), 'javaw.exe');
+    await pick(app.user, 'Simulate focused window', 'Minecraft');
     expect(screen.getByText('Minecraft detected · F6 and F7 live')).toBeInTheDocument();
     expect(screen.getByTestId('side-profile')).toHaveTextContent('Minecraft');
   });
 
   it('a disabled game falls back to the General profile', async () => {
     app = await renderApp();
-    await app.user.selectOptions(screen.getByRole('combobox', { name: 'Simulate focused window' }), 'RobloxPlayerBeta.exe');
+    await pick(app.user, 'Simulate focused window', 'Roblox');
     expect(screen.getByText('General profile · F6 live (Roblox is off)')).toBeInTheDocument();
   });
 
   it('switching windows stops running clicks (R3)', async () => {
     app = await renderApp();
     await app.user.click(screen.getByRole('button', { name: 'Start all' }));
-    await app.user.selectOptions(screen.getByRole('combobox', { name: 'Simulate focused window' }), 'javaw.exe');
+    await pick(app.user, 'Simulate focused window', 'Minecraft');
     expect(screen.getByTestId('stat-active')).toHaveTextContent('0');
   });
 });

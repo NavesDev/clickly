@@ -55,7 +55,7 @@ export function createSeedState(): Omit<AppState, 'stats'> {
     channel: 'stable',
     master: { enabled: true, hotkey: '^!F6', startDisabled: false },
     settings: {
-      theme: 'system', language: 'system', sounds: true, notifyProfileSwitch: true, maxTotalCps: 50,
+      theme: 'system', language: 'system', sounds: false, notifyProfileSwitch: true, maxTotalCps: 100,
       sendMode: 'input', startWithWindows: false, minimizeToTray: true, autoSwitchProfile: true,
       pauseOnFocusChange: true, warnConflicts: true,
     },
@@ -77,7 +77,7 @@ export function createSeedState(): Omit<AppState, 'stats'> {
     runtime: {
       update: { status: 'idle', latest: null, error: null },
       activeProfileId: 'general', focusedGameProfileId: null,
-      editing: { profileId: 'general', clickId: 'c1' },
+      editing: { profileId: 'general', clickId: null },
       running: [], recording: null, lastRecord: null, picking: null, pinned: false, notice: null,
     },
   };
@@ -177,7 +177,8 @@ export function createMockCore(options: MockCoreOptions = {}): MockCore {
   function setEditing(profileId: string, clickId: string | null) {
     const p = s.profiles.find((x) => x.id === profileId);
     if (!p) return;
-    const id = clickId && p.clicks.some((c) => c.id === clickId) ? clickId : p.clicks[0]?.id ?? null;
+    // No click is opened until the user picks one (null closes the editor).
+    const id = clickId && p.clicks.some((c) => c.id === clickId) ? clickId : null;
     s.runtime.editing = { profileId, clickId: id };
   }
   function followActive() {
@@ -214,7 +215,7 @@ export function createMockCore(options: MockCoreOptions = {}): MockCore {
   function patchClick(c: Click, patch: ClickPatch) {
     if (patch.name !== undefined) c.name = patch.name.slice(0, 40) || 'Untitled';
     if (patch.button) c.button = patch.button;
-    if (patch.cps !== undefined) c.cps = Math.min(50, Math.max(1, Math.round(patch.cps)));
+    if (patch.cps !== undefined) c.cps = Math.min(100, Math.max(1, Math.round(patch.cps)));
     if (patch.mode) c.mode = patch.mode;
     if (patch.jitter !== undefined) c.jitter = patch.jitter;
     if (patch.hold !== undefined) c.hold = patch.hold;

@@ -1,8 +1,9 @@
 import { useT } from '../../../shared/i18n';
 import type { Profile } from '../../../shared/types';
-import { Button, Chip, Icon, IconTile, Switch } from '../../../shared/ui';
+import { Button, Chip, Switch } from '../../../shared/ui';
 import { hotkeyLabel } from '../../hotkeys';
 import s from './ProfileCard.module.css';
+import { ProfileIcon } from './ProfileIcon';
 
 export function ProfileCard({ profile, live, onToggle, onRemove }: {
   profile: Profile;
@@ -22,7 +23,7 @@ export function ProfileCard({ profile, live, onToggle, onRemove }: {
   const cls = [s.card, live && s.live, !profile.enabled && s.disabled].filter(Boolean).join(' ');
   return (
     <div className={cls} data-testid={`profile-${profile.id}`}>
-      <IconTile><Icon name={profile.builtin ? 'world' : 'device-gamepad-2'} /></IconTile>
+      <ProfileIcon profile={profile} />
       <div className={s.main}>
         <p className={s.name}>
           {profile.name}

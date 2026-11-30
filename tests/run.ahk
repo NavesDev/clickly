@@ -7,6 +7,8 @@
 #Include ..\src\core\ClickEngine.ahk
 #Include ..\src\core\Config.ahk
 #Include ..\src\core\Updater.ahk
+#Include ..\src\core\Sounds.ahk
+#Include ..\src\core\GameIcons.ahk
 #Include ..\src\common\Channel.ahk
 #Include ..\src\common\WebView2Check.ahk
 #Include ..\setup\Installer.ahk
@@ -51,6 +53,8 @@ MakeState(text := "") {
     e := ClickEngine(s)
     e.log := []
     e.sender := (c, action) => e.log.Push(c.id ":" action)
+    e.buttonDown := true
+    e.isDown := (c) => e.buttonDown
     s.Attach(e)
     return s
 }
@@ -139,11 +143,54 @@ Test("engine: sends due clicks and counts them", () => (
     e.Tick(), Eq(e.total, 1, "not due yet"),
     e.running["c1"].due := 0, e.Tick(), Eq(e.total, 2)
 ))
+Test("engine: a coarse tick sends every click that came due", () => (
+    s := MakeState(), e := s.engine, s.UpdateClick("c1", Map("cps", 100, "jitter", false)), s.StartClick("c1"),
+    e.running["c1"].due := ClickEngine.Now() - 25, e.Tick(), Eq(e.total, 3, "25 ms late at 100/s"),
+    e.running["c1"].due := ClickEngine.Now() - 1000, e.Tick(), Eq(e.total, 4, "a stall resyncs instead of bursting"),
+    IsTrue(e.running["c1"].due > ClickEngine.Now(), "next click is in the future")
+))
+Test("engine: stop after N also counts clicks caught up in one tick", () => (
+    s := MakeState(), e := s.engine, s.UpdateClick("c1", Map("cps", 100, "jitter", false, "stopAfter", 2)), s.StartClick("c1"),
+    e.running["c1"].due := ClickEngine.Now() - 40, e.Tick(), Eq(e.total, 2), IsTrue(!e.running.Has("c1"), "stopped")
+))
 Test("engine: double click and hold button", () => (
     s := MakeState(), e := s.engine,
     s.UpdateClick("c1", Map("hold", true)), s.StartClick("c1"), Eq(e.log[1], "c1:Down"),
     e.Tick(), Eq(e.total, 0, "hold doesn't click"),
     s.StopClick("c1"), Eq(e.log[2], "c1:Up", "always released")
+))
+Test("game icons: saved once from the focused game's .exe and sent with its profile", () => (
+    dir := A_Temp "\clickly-icons-" A_TickCount, icons := GameIcons(dir),
+    s := MakeState(), s.Attach(s.engine, "", icons),
+    Eq(s.Snapshot()["profiles"][2]["icon"], JSON.null, "none yet"),
+    s.SetFocusedExe("javaw.exe", false, A_WinDir "\explorer.exe"),
+    Eq(s.Snapshot()["profiles"][2]["icon"], "https://game-icons.clickly/javaw.exe.png"),
+    IsTrue(FileExist(dir "\javaw.exe.png"), "png written"),
+    s.SetFocusedExe("notepad.exe", false, A_WinDir "\System32\notepad.exe"),
+    IsTrue(!FileExist(dir "\notepad.exe.png"), "only linked games"),
+    Eq(GameIcons(dir).Url("JAVAW.EXE"), "https://game-icons.clickly/javaw.exe.png", "found again after a restart"),
+    DirDelete(dir, true)
+))
+Test("no click is opened in the editor until one is chosen", () => (
+    s := MakeState(), Eq(s.editing.clickId, "", "none on start"),
+    s.SelectClick("general", "c1"), Eq(s.editing.clickId, "c1"),
+    s.SelectClick("general", ""), Eq(s.editing.clickId, "", "closed"),
+    s.SetFocusedExe("javaw.exe"), Eq(s.editing.profileId, "p_mc"), Eq(s.editing.clickId, "", "none after a switch")
+))
+Test("engine: a held button is pressed again after a physical click releases it", () => (
+    s := MakeState(), e := s.engine,
+    s.UpdateClick("c1", Map("hold", true)), s.StartClick("c1"), IsTrue(e.timerOn, "held buttons are watched"),
+    e.Tick(), Eq(e.log.Length, 1, "still down: nothing sent"),
+    e.buttonDown := false, e.Tick(), Eq(e.log[2], "c1:Down", "pressed again"),
+    s.StopClick("c1"), IsTrue(!e.timerOn, "timer off")
+))
+Test("engine: turning hold off while running releases the button", () => (
+    s := MakeState(), e := s.engine,
+    s.UpdateClick("c1", Map("hold", true)), s.StartClick("c1"),
+    s.UpdateClick("c1", Map("hold", false)), Eq(e.log[2], "c1:Up", "released before clicking"),
+    IsTrue(e.running.Has("c1"), "keeps running as normal clicks"),
+    e.Tick(), Eq(e.log[3], "c1:Click"),
+    s.StopClick("c1")
 ))
 Test("engine: stop after N clicks", () => (
     s := MakeState(), e := s.engine, s.UpdateClick("c1", Map("stopAfter", 3)), s.StartClick("c1"),
@@ -174,9 +221,9 @@ Test("R4: panic keeps the pass-through prefix", () => (
     s := MakeState(), s.recording := { kind: "global", name: "panic" }, s.ApplyRecord("Pause"),
     Eq(s.globalHotkeys.panic, "~Pause")
 ))
-Test("R4: faster and slower clamp to 1..50", () => (
-    s := MakeState(), s.SelectClick("p_mc", "c2"), Repeat(20, () => s.NudgeSelectedSpeed(1)),
-    Eq(s.FindClick("c2").click.cps, 50), s.SelectClick("p_rb", "c4"), s.NudgeSelectedSpeed(-1), Eq(s.FindClick("c4").click.cps, 1)
+Test("R4: faster and slower clamp to 1..100", () => (
+    s := MakeState(), s.SelectClick("p_mc", "c2"), Repeat(70, () => s.NudgeSelectedSpeed(1)),
+    Eq(s.FindClick("c2").click.cps, 100), s.SelectClick("p_rb", "c4"), s.NudgeSelectedSpeed(-1), Eq(s.FindClick("c4").click.cps, 1)
 ))
 
 ; ── Model and config ───────────────────────────────────────────────────────
@@ -185,20 +232,35 @@ Test("defaults match the specification", () => (
     c := Model.NormalizeConfig(Map()), g := c.profiles[1].clicks[1],
     Eq(c.profiles.Length, 1), Eq(c.profiles[1].id, "general"),
     Eq(g.name, "Click"), Eq(g.button, "left"), Eq(g.cps, 10), Eq(g.hotkey, "F6"), Eq(g.mode, "toggle"), Eq(g.jitter, true),
-    Eq(c.master.hotkey, "^!F6"), Eq(c.globalHotkeys.panic, "~Esc"), Eq(c.settings.maxTotalCps, 50), Eq(c.settings.sendMode, "input")
+    Eq(c.master.hotkey, "^!F6"), Eq(c.globalHotkeys.panic, "~Esc"), Eq(c.settings.maxTotalCps, 100), Eq(c.settings.sendMode, "input")
 ))
 Test("normalize repairs bad values", () => (
     c := Model.NormalizeConfig(JSON.parse('{"settings":{"theme":"pink","maxTotalCps":77,"sounds":false},"profiles":[{"name":"x","exe":"a.exe","clicks":[{"id":"z","cps":999,"button":"LEFT","hotkey":"F1"},{"id":"z","cps":-3,"hotkey":"F1","stopAfter":0}]}]}')),
     Eq(c.profiles[1].builtin, true, "General is added first"), p := c.profiles[2],
-    Eq(c.settings.theme, "system"), Eq(c.settings.maxTotalCps, 50), Eq(c.settings.sounds, false),
-    Eq(p.clicks[1].cps, 50), Eq(p.clicks[1].button, "left"), Eq(p.clicks[2].cps, 1),
+    Eq(c.settings.theme, "system"), Eq(c.settings.maxTotalCps, 100), Eq(c.settings.sounds, false),
+    Eq(p.clicks[1].cps, 100), Eq(p.clicks[1].button, "left"), Eq(p.clicks[2].cps, 1),
     IsTrue(p.clicks[2].id != "z", "duplicate id replaced"), Eq(p.clicks[2].hotkey, "", "duplicate hotkey cleared"), Eq(p.clicks[2].stopAfter, "")
 ))
 Test("migration from version 0", () => (
     raw := Config.Migrate(JSON.parse('{"master":false,"settings":{"sendMode":"compatibility","maxTotalCps":"unlimited"},"profiles":[{"id":"general","builtin":true,"clicks":[{"button":"Right","mode":"Hold"}]}]}')),
-    Eq(raw["schemaVersion"], 1), c := Model.NormalizeConfig(raw),
+    Eq(raw["schemaVersion"], 3), c := Model.NormalizeConfig(raw),
     Eq(c.master.enabled, false), Eq(c.settings.sendMode, "event"), Eq(c.settings.maxTotalCps, 0),
     Eq(c.profiles[1].clicks[1].button, "right"), Eq(c.profiles[1].clicks[1].mode, "hold")
+))
+Test("sounds are off by default, and version 1 files turn them off once", () => (
+    Eq(Model.NormalizeConfig(Map()).settings.sounds, false, "default"),
+    c := Model.NormalizeConfig(Config.Migrate(JSON.parse('{"schemaVersion":1,"settings":{"sounds":true}}'))),
+    Eq(c.settings.sounds, false, "v1 migrated"),
+    c := Model.NormalizeConfig(Config.Migrate(JSON.parse('{"schemaVersion":2,"settings":{"sounds":true}}'))),
+    Eq(c.settings.sounds, true, "a choice made after the change is kept")
+))
+Test("version 2 files raise the old default limit of 50 once", () => (
+    c := Model.NormalizeConfig(Config.Migrate(JSON.parse('{"schemaVersion":2,"settings":{"maxTotalCps":50}}'))),
+    Eq(c.settings.maxTotalCps, 100, "v2 migrated"),
+    c := Model.NormalizeConfig(Config.Migrate(JSON.parse('{"schemaVersion":2,"settings":{"maxTotalCps":0}}'))),
+    Eq(c.settings.maxTotalCps, 0, "other limits kept"),
+    c := Model.NormalizeConfig(Config.Migrate(JSON.parse('{"schemaVersion":3,"settings":{"maxTotalCps":50}}'))),
+    Eq(c.settings.maxTotalCps, 50, "a choice made after the change is kept")
 ))
 Test("config round trip with atomic save", () => (
     path := A_Temp "\clickly-test-" A_TickCount ".json",
@@ -233,7 +295,7 @@ Test("remove click keeps one, remove profile keeps General", () => (
 ))
 Test("change events are batched", () => (
     s := MakeState(), calls := [], s.Subscribe((i) => calls.Push(i)),
-    s.SetSetting("sounds", false), s.AddClick("general"), s.Flush(),
+    s.SetSetting("sounds", true), s.AddClick("general"), s.Flush(),
     Eq(calls.Length, 1), Eq(calls[1].persist, true), Eq(calls[1].rebind, true), IsTrue(calls[1].settings.Has("sounds"))
 ))
 

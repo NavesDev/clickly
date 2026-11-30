@@ -18,7 +18,7 @@ export function ClickHotkeys({ profile }: { profile: Profile }) {
               <span>
                 {c.name}
                 <small style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
-                  {t(`button.${c.button}`)} · {t(`mode.${c.mode}`).toLowerCase()}
+                  {t(`button.${c.button}`)} · {t(`mode.${c.mode}`)}
                 </small>
               </span>
             </span>

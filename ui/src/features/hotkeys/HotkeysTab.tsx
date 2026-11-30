@@ -15,11 +15,12 @@ export function HotkeysTab() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
         <SectionTitle style={{ margin: 0 }}>{t('hotkeys.title')}</SectionTitle>
-        <Select aria-label={t('hotkeys.profile')} value={profile.id} onChange={(e) => setChosen(e.target.value)}>
-          {profiles.map((p) => (
-            <option key={p.id} value={p.id}>{p.builtin ? t('clicks.profileDefault', { name: p.name }) : p.name}</option>
-          ))}
-        </Select>
+        <Select
+          label={t('hotkeys.profile')}
+          value={profile.id}
+          onChange={setChosen}
+          options={profiles.map((p) => ({ value: p.id, label: p.builtin ? t('clicks.profileDefault', { name: p.name }) : p.name }))}
+        />
       </div>
       <ClickHotkeys profile={profile} />
       <ConflictWarning />

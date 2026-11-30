@@ -31,7 +31,7 @@ export function ClickRow({ click, selected, onSelect, onToggle }: {
       <div className={s.main}>
         <p className={s.name}>{click.name}</p>
         <p className={s.summary}>
-          {t('clicks.rowSummary', { button: t(`button.${click.button}`), cps: click.cps, mode: t(`mode.${click.mode}`).toLowerCase() })}
+          {t(click.hold ? 'clicks.rowSummaryHeld' : 'clicks.rowSummary', { button: t(`button.${click.button}`), cps: click.cps })}
         </p>
       </div>
       <span className={s.count}>{count.toLocaleString(locale)}</span>
