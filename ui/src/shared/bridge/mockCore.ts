@@ -77,7 +77,7 @@ export function createSeedState(): Omit<AppState, 'stats'> {
     runtime: {
       update: { status: 'idle', latest: null, error: null },
       activeProfileId: 'general', focusedGameProfileId: null,
-      editing: { profileId: 'general', clickId: 'c1' },
+      editing: { profileId: 'general', clickId: null },
       running: [], recording: null, lastRecord: null, picking: null, pinned: false, notice: null,
     },
   };
@@ -177,7 +177,8 @@ export function createMockCore(options: MockCoreOptions = {}): MockCore {
   function setEditing(profileId: string, clickId: string | null) {
     const p = s.profiles.find((x) => x.id === profileId);
     if (!p) return;
-    const id = clickId && p.clicks.some((c) => c.id === clickId) ? clickId : p.clicks[0]?.id ?? null;
+    // No click is opened until the user picks one (null closes the editor).
+    const id = clickId && p.clicks.some((c) => c.id === clickId) ? clickId : null;
     s.runtime.editing = { profileId, clickId: id };
   }
   function followActive() {

@@ -7,8 +7,19 @@ let app: Awaited<ReturnType<typeof renderApp>>;
 afterEach(() => app?.cleanup());
 
 describe('ClickEditor', () => {
+  it('opens no click until one is chosen, and closes it when chosen again', async () => {
+    app = await renderApp();
+    expect(screen.queryByRole('textbox', { name: 'Click name' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('click-row-c1')).toHaveAttribute('aria-pressed', 'false');
+    await app.user.click(screen.getByTestId('click-row-c1'));
+    expect(screen.getByRole('textbox', { name: 'Click name' })).toHaveValue('Click');
+    await app.user.click(screen.getByTestId('click-row-c1'));
+    expect(screen.queryByRole('textbox', { name: 'Click name' })).not.toBeInTheDocument();
+  });
+
   it('edits the name, button, and speed of the selected click', async () => {
     app = await renderApp();
+    await app.user.click(screen.getByTestId('click-row-c1'));
     const name = screen.getByRole('textbox', { name: 'Click name' });
     await app.user.clear(name);
     await app.user.type(name, 'Attack');
@@ -29,6 +40,7 @@ describe('ClickEditor', () => {
 
   it('adds and removes clicks, keeping at least one', async () => {
     app = await renderApp();
+    await app.user.click(screen.getByTestId('click-row-c1'));
     expect(screen.getByRole('button', { name: 'Remove' })).toBeDisabled();
     await app.user.click(screen.getByRole('button', { name: 'Add click' }));
     expect(screen.getByRole('textbox', { name: 'Click name' })).toHaveValue('Click 2');
@@ -38,6 +50,7 @@ describe('ClickEditor', () => {
 
   it('toggles per-click options', async () => {
     app = await renderApp();
+    await app.user.click(screen.getByTestId('click-row-c1'));
     const jitter = screen.getByRole('switch', { name: 'Random jitter' });
     expect(jitter).toHaveAttribute('aria-checked', 'true');
     await app.user.click(jitter);

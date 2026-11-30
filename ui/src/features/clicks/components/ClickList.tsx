@@ -13,7 +13,7 @@ export function ClickList({ profileId, selectedId }: { profileId: string; select
           key={c.id}
           click={c}
           selected={c.id === selectedId}
-          onSelect={() => select(profileId, c.id)}
+          onSelect={() => select(profileId, c.id === selectedId ? null : c.id)}
           onToggle={() => toggle(c.id)}
         />
       ))}

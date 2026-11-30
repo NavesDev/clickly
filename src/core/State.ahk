@@ -821,8 +821,7 @@ class State {
         for c in p.clicks
             if c.id == clickId
                 id := c.id
-        if id = "" && p.clicks.Length
-            id := p.clicks[1].id
+        ; No click is opened until the user picks one ("" closes the editor).
         this.editing := { profileId: p.id, clickId: id }
     }
 

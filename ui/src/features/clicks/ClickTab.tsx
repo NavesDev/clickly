@@ -27,7 +27,9 @@ export function ClickTab() {
         </div>
       </div>
       <ClickList profileId={profile.id} selectedId={click?.id ?? null} />
-      {click && <ClickEditor click={click} canRemove={profile.clicks.length > 1} picking={picking === click.id} />}
+      {click
+        ? <ClickEditor click={click} canRemove={profile.clicks.length > 1} picking={picking === click.id} />
+        : <p style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', margin: '14px 0 0' }}>{t('clicks.selectHint')}</p>}
     </div>
   );
 }

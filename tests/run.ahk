@@ -147,6 +147,12 @@ Test("engine: double click and hold button", () => (
     e.Tick(), Eq(e.total, 0, "hold doesn't click"),
     s.StopClick("c1"), Eq(e.log[2], "c1:Up", "always released")
 ))
+Test("no click is opened in the editor until one is chosen", () => (
+    s := MakeState(), Eq(s.editing.clickId, "", "none on start"),
+    s.SelectClick("general", "c1"), Eq(s.editing.clickId, "c1"),
+    s.SelectClick("general", ""), Eq(s.editing.clickId, "", "closed"),
+    s.SetFocusedExe("javaw.exe"), Eq(s.editing.profileId, "p_mc"), Eq(s.editing.clickId, "", "none after a switch")
+))
 Test("engine: a held button is pressed again after a physical click releases it", () => (
     s := MakeState(), e := s.engine,
     s.UpdateClick("c1", Map("hold", true)), s.StartClick("c1"), IsTrue(e.timerOn, "held buttons are watched"),

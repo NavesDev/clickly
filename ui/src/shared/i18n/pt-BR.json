@@ -33,6 +33,7 @@
   "status.stat.clicks": "Cliques",
   "status.stat.time": "Tempo",
   "clicks.title": "Cliques do perfil",
+  "clicks.selectHint": "Escolha um clique para editar.",
   "clicks.editProfile": "Perfil para editar",
   "clicks.profileDefault": "{name} (padrão)",
   "clicks.add": "Adicionar clique",
