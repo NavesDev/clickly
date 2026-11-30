@@ -110,16 +110,17 @@ export function Select<T extends string>({ value, onChange, options, label, clas
 }
 
 /** A single-thumb slider in the shadcn/ui style, on Radix Slider. */
-export function Slider({ value, onChange, min, max, step = 1, label }: {
+export function Slider({ value, onChange, min, max, step = 1, label, disabled }: {
   value: number;
   onChange: (value: number) => void;
   min: number;
   max: number;
   step?: number;
   label: string;
+  disabled?: boolean;
 }) {
   return (
-    <RadixSlider.Root className={s.slider} value={[value]} min={min} max={max} step={step} onValueChange={([v]) => onChange(v)}>
+    <RadixSlider.Root className={s.slider} disabled={disabled} value={[value]} min={min} max={max} step={step} onValueChange={([v]) => onChange(v)}>
       <RadixSlider.Track className={s.sliderTrack}>
         <RadixSlider.Range className={s.sliderRange} />
       </RadixSlider.Track>

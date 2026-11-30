@@ -50,7 +50,7 @@ export function ClickEditor({ click, canRemove, picking }: { click: Click; canRe
       <SectionTitle>{t('clicks.button')}</SectionTitle>
       <ButtonPicker value={click.button} onChange={(button) => set({ button })} />
 
-      <SpeedSlider value={click.cps} onChange={(cps) => set({ cps })} />
+      <SpeedSlider value={click.cps} onChange={(cps) => set({ cps })} disabled={click.hold} />
 
       <Row label={t('clicks.hotkey')} hint={t('clicks.hotkeyHint')}>
         <HotkeyChip target={{ kind: 'click', clickId: click.id }} hotkey={click.hotkey} name={click.name} />

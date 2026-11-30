@@ -4,7 +4,8 @@ import { SectionTitle, Slider } from '../../../shared/ui';
 import { clampCps, intervalMs } from '../utils/format';
 
 /** Clicks per second slider plus the interval in ms. */
-export function SpeedSlider({ value, onChange }: { value: number; onChange: (cps: number) => void }) {
+/** disabled: the click keeps its button pressed, so the speed is not used. */
+export function SpeedSlider({ value, onChange, disabled }: { value: number; onChange: (cps: number) => void; disabled?: boolean }) {
   const t = useT();
   // Local value keeps dragging smooth while the core round-trips the change.
   const [local, setLocal] = useState(value);
@@ -23,6 +24,7 @@ export function SpeedSlider({ value, onChange }: { value: number; onChange: (cps
         max={50}
         value={local}
         label={t('clicks.speed')}
+        disabled={disabled}
         onChange={(v) => {
           const cps = clampCps(v);
           setLocal(cps);
@@ -30,7 +32,7 @@ export function SpeedSlider({ value, onChange }: { value: number; onChange: (cps
         }}
       />
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-muted)', margin: '6px 0 10px' }}>
-        <span>1</span><span>{t('clicks.human')}</span><span>50</span>
+        <span>1</span><span>{disabled ? t('clicks.speedHeld') : t('clicks.human')}</span><span>50</span>
       </div>
     </div>
   );

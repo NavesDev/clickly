@@ -246,3 +246,4 @@ button.keycap:hover { border-color: var(--border-accent); }
   flex: none;
 }
 .iconTileSmall { width: 30px; height: 30px; font-size: 16px; }
+.slider[data-disabled] { opacity: .45; cursor: not-allowed; }

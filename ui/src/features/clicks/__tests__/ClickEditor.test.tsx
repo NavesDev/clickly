@@ -27,7 +27,7 @@ describe('ClickEditor', () => {
 
     await app.user.click(screen.getByRole('radio', { name: 'Right' }));
     expect(screen.getByRole('radio', { name: 'Right' })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByTestId('click-row-c1')).toHaveTextContent('Right · 10/s · toggle');
+    expect(screen.getByTestId('click-row-c1')).toHaveTextContent('Right · 10/s');
 
     const speed = screen.getByRole('slider', { name: 'Speed' });
     act(() => speed.focus());
@@ -35,7 +35,7 @@ describe('ClickEditor', () => {
     expect(screen.getByTestId('cps-value')).toHaveTextContent('25');
     expect(screen.getByText(/clicks\/s · 40 ms/)).toBeInTheDocument();
     await act(async () => {});
-    expect(screen.getByTestId('click-row-c1')).toHaveTextContent('Right · 25/s · toggle');
+    expect(screen.getByTestId('click-row-c1')).toHaveTextContent('Right · 25/s');
   });
 
   it('adds and removes clicks, keeping at least one', async () => {
@@ -67,10 +67,10 @@ describe('ClickEditor', () => {
     app = await renderApp();
     await pick(app.user, 'Profile to edit', 'Minecraft');
     expect(screen.getByTestId('click-row-c2')).toHaveTextContent('Attack');
-    expect(screen.getByTestId('click-row-c3')).toHaveTextContent('Right · 5/s · hold');
+    expect(screen.getByTestId('click-row-c3')).toHaveTextContent('Right · 5/s');
     await app.user.click(screen.getByTestId('click-row-c3'));
     expect(screen.getByRole('textbox', { name: 'Click name' })).toHaveValue('Place blocks');
-    expect(screen.getByRole('combobox', { name: 'Hotkey mode' })).toHaveTextContent('Hold');
+    expect(screen.getByRole('combobox', { name: 'Hotkey mode' })).toHaveTextContent('Only while the key is held');
   });
 
   it('the click hotkey toggles the click in the active profile', async () => {
