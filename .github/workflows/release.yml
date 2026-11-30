@@ -1,10 +1,15 @@
 # Release pipeline
 #
 # 1. Every push to main runs release-please. It reads the Conventional Commits since the last
-#    release and keeps a "chore: release x.y.z" pull request open with the next version and the
-#    CHANGELOG.md entry.
-# 2. Merging that pull request makes release-please tag the commit and publish a GitHub Release.
-# 3. The build job then compiles Clickly.exe and ClicklySetup.exe on Windows and attaches the
+#    release and opens a "chore: release x.y.z" pull request with the next version and the
+#    CHANGELOG.md entry (only when there is a feat or fix to release).
+# 2. This workflow merges that pull request right away, so every push to main with a feat or fix
+#    becomes a release (architecture D12: changes are tried on the test channel first). To ship
+#    several changes as one release, gather them on the test branch and merge them in one go.
+# 3. release-please runs again in the same job, sees the merged pull request, and tags the commit
+#    and publishes the GitHub Release. It has to run here: a merge made with the workflow's
+#    GITHUB_TOKEN doesn't trigger another workflow run.
+# 4. The build job then compiles Clickly.exe and ClicklySetup.exe on Windows and attaches the
 #    installer (plus its SHA-256) to that release, so it can be downloaded from the Releases page.
 #
 # To rebuild the files of an existing release, run this workflow by hand with its tag.
@@ -35,11 +40,39 @@ jobs:
   release-please:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    # The second run's outputs win; it's skipped (empty outputs) when nothing was merged.
     outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
+      release_created: ${{ steps.release2.outputs.release_created || steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release2.outputs.tag_name || steps.release.outputs.tag_name }}
     steps:
       - id: release
+        uses: googleapis/release-please-action@v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Merge the release pull request
+        id: merge
+        if: steps.release.outputs.release_created != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          numbers=$(gh pr list --repo "$GITHUB_REPOSITORY" --base main --state open \
+            --label "autorelease: pending" --json number --jq '.[].number')
+          if [ -z "$numbers" ]; then
+            echo "No release pull request to merge."
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          for n in $numbers; do
+            echo "Merging release pull request #$n"
+            gh pr merge "$n" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+          done
+          sleep 5   # let the API report the pull request as merged
+          echo "merged=true" >> "$GITHUB_OUTPUT"
+
+      - id: release2
+        if: steps.merge.outputs.merged == 'true'
         uses: googleapis/release-please-action@v5.0.0
         with:
           config-file: release-please-config.json

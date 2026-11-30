@@ -215,13 +215,44 @@ The app still creates `%APPDATA%\Clickly` (D6), `%LOCALAPPDATA%\Clickly` (UI cac
 - UI → Setup: `ready`, `install {options}`, `update`, `repair`, `uninstall {keepSettings}`, `cancel`, `browse`, `launch`, `window`, `dragWindow`.
 - Setup → UI: `state {version, mode, installed, appRunning, defaultFolder}`, `progress {step, percent}`, `done {action}`, `error {action, step, message}` (`message: "cancelled"` for a cancel), `folder {path}`.
 
-**Command line:** `--uninstall` (the "Installed apps" entry), `--silent` (no window: install with defaults or uninstall keeping settings), `--dev` (UI from `npm run dev:setup`), `--payload=<path>` (from source; default `build\out\Clickly.exe`).
+**Command line:** `--uninstall` (the "Installed apps" entry), `--silent` (no window: install with defaults or uninstall keeping settings), `--launch` (with `--silent`: open the app afterwards, used by the updater, D12), `--dev` (UI from `npm run dev:setup`), `--payload=<path>` (from source; default `build\out\Clickly.exe`), `--channel=test` (from source, D12).
 
 **Rules:**
 - `setup/` uses only `lib/` and `src/common/` from the AHK code. It never includes `src/core/` or `src/app/`.
 - `src/common/` (the WebView2 window and resource extraction) knows nothing about the app or Setup.
 - `ui/src/setup/` imports only from `shared/` (design system, styles, i18n), never from `app/` or `features/`. It has its own bridge and mock, since its messages differ from the app's.
 - The version shown and registered is read from the embedded `Clickly.exe`, so it can't disagree with the app.
+
+### D12. Release channels and the updater
+
+**Decision:** two release lines that install side by side, and an updater in the app that follows its own line.
+
+| | Stable | Test |
+|---|---|---|
+| Built from | every push to `main` with a `feat` or `fix` commit (`release.yml` merges the release-please PR by itself) | every push to the `test` branch (`test-release.yml`) |
+| Published as | a GitHub release `vX.Y.Z`, marked latest | a pre-release `vX.Y.Z-test.N` (N = workflow run number), never latest; only the newest 5 are kept |
+| App | Clickly, `Clickly.exe` | Clickly Test, `ClicklyTest.exe` |
+| Setup | `ClicklySetup.exe` | `ClicklyTestSetup.exe` |
+| Install folder | `%LOCALAPPDATA%\Programs\Clickly` | `%LOCALAPPDATA%\Programs\Clickly Test` |
+| Settings (D6) | `%APPDATA%\Clickly` | `%APPDATA%\Clickly Test` |
+| Cache (D8) | `%LOCALAPPDATA%\Clickly` | `%LOCALAPPDATA%\Clickly Test` |
+| Registry, shortcuts | `Uninstall\Clickly`, `Clickly.lnk` | `Uninstall\Clickly Test`, `Clickly Test.lnk` |
+
+`X.Y.Z` of a test build is the current version from `.release-please-manifest.json`. Test builds don't touch the changelog, the version files, or release-please.
+
+**How the channel gets into a build:** `build.ps1 -Channel test -Version 1.0.3-test.12` writes `CLICKLY_CHANNEL` and `CLICKLY_BUILD_VERSION` into the generated resource files, and `src/common/Channel.ahk` turns the channel into every name and folder above. Both the app and Setup read it, which is why it lives in `src/common/`. Run from source, the channel is always stable unless `--channel=test` is passed, because a test build's generated file stays in `build\out` and would otherwise leak into later source runs. The `.exe` file version stays the numeric one from the source; the app reports and compares the `-test.N` version.
+
+**Settings are separate on purpose:** a test build may change `config.json` in ways the stable app doesn't understand.
+
+**Only one runs at a time:** both register the same global hotkeys. On startup each one looks for the other's process and offers to close it (the polite way, like Setup does). When started by Windows it doesn't ask: the one already running wins and the new one exits.
+
+**Updater** (`src/core/Updater.ahk`):
+- **When:** once on startup (compiled builds only), and from "Check for updates" in Settings. No background polling. A failed startup check stays silent; a failed manual check shows an error.
+- **What:** stable asks `GET /releases/latest` (which never returns pre-releases); test lists `GET /releases` and takes the newest pre-release tagged `-test.N`. A release counts only if it has both the setup and its `.sha256` attached, so one that is still uploading is skipped.
+- **Install:** downloads the `.sha256` and the setup to `%TEMP%`, compares the SHA-256 (BCrypt), and runs `<setup> --silent --launch`. Setup closes the app (its `OnExit` saves the config), updates it in place, and opens it again. If the update fails, Setup shows the error and reopens the installed version.
+- **Without freezing the window:** requests use WinHttp in async mode, polled by a timer every 100 ms.
+- **State:** `runtime.update {status, latest, error}` in the snapshot, with status `idle`, `checking`, `upToDate`, `available`, `downloading`, `installing` or `error`. The tray shows one Windows notification per new version found.
+- **Messages:** UI → core `checkUpdate`, `installUpdate`. The snapshot also has `channel`.
 
 ## Folder structure
 
@@ -234,8 +265,10 @@ clickly/
 │  │  ├─ ClickEngine.ahk     single scheduler, sending, global limit
 │  │  ├─ HotkeyManager.ahk   creates and removes hotkeys with HotIf, Suspend, key recording
 │  │  ├─ FocusWatcher.ahk    SetWinEventHook for the foreground window
-│  │  └─ Config.ahk          load, atomic save, migration
+│  │  ├─ Config.ahk          load, atomic save, migration
+│  │  └─ Updater.ahk         finds, downloads, verifies and runs a newer setup (D12)
 │  ├─ common/                shared by the app and Setup (D11)
+│  │  ├─ Channel.ahk         stable or test: names and folders of each release line (D12)
 │  │  ├─ WebViewWindow.ahk   borderless Gui, WebView2, dragging, embedded WebView2Loader.dll
 │  │  ├─ WebView2Check.ahk   detects and installs the WebView2 Runtime
 │  │  └─ Resources.ahk       unpacks files embedded by Ahk2Exe

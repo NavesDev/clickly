@@ -12,6 +12,7 @@ class HotkeyManager {
     static CAPTURE_TIMEOUT := 10   ; seconds
     static PICK_TIMEOUT := 15000   ; ms
     static MODIFIER_KEYS := "{LCtrl}{RCtrl}{LShift}{RShift}{LAlt}{RAlt}{LWin}{RWin}"
+    static MOUSE_CAPTURE_KEYS := ["MButton", "XButton1", "XButton2"]
 
     __New(state) {
         this.state := state
@@ -139,12 +140,14 @@ class HotkeyManager {
         ih.KeyOpt(HotkeyManager.MODIFIER_KEYS, "-ES")
         ih.OnEnd := ObjBindMethod(this, "OnCaptureEnd")
         this.ih := ih
+        this.SetMouseCapture(true)                ; InputHook only sees the keyboard
         ih.Start()
     }
 
     CancelCapture() {
         ih := this.ih
         this.ih := ""
+        this.SetMouseCapture(false)
         if ih != ""
             try ih.Stop()
         if this.capturing {
@@ -157,12 +160,42 @@ class HotkeyManager {
         if ih != this.ih
             return                                ; cancelled on purpose
         this.ih := ""
+        this.SetMouseCapture(false)
         this.capturing := false
         this.Rebuild()
         if ih.EndReason = "EndKey"
             this.state.ApplyRecord(HotkeyManager.ToHotkey(ih.EndMods, ih.EndKey))
         else
             this.state.CancelRecord()
+    }
+
+    ; Middle and side mouse buttons can be recorded too. Left and right stay free so the UI
+    ; can still be clicked. "S" because every other hotkey is suspended while capturing; no "~",
+    ; so the press doesn't reach the window (a side button would otherwise go Back in the UI).
+    SetMouseCapture(on) {
+        HotIf()
+        for key in HotkeyManager.MOUSE_CAPTURE_KEYS {
+            if on
+                Hotkey("*" key, ObjBindMethod(this, "OnMouseCapture", key), "On S")
+            else
+                try Hotkey("*" key, "Off")
+        }
+    }
+
+    OnMouseCapture(key, *) {
+        ih := this.ih
+        if ih = ""
+            return
+        mods := ""
+        for pair in [["Ctrl", "^"], ["Alt", "!"], ["Shift", "+"], ["LWin", "#"], ["RWin", "#"]]
+            if GetKeyState(pair[1]) && !InStr(mods, pair[2])
+                mods .= pair[2]
+        this.ih := ""                             ; so OnCaptureEnd ignores the Stop below
+        this.SetMouseCapture(false)
+        try ih.Stop()
+        this.capturing := false
+        this.Rebuild()
+        this.state.ApplyRecord(mods key)
     }
 
     ; InputHook's EndMods ("<^>!") and EndKey ("f6") → AutoHotkey hotkey syntax ("^!F6").

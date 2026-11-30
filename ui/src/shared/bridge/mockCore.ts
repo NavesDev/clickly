@@ -52,6 +52,7 @@ export function createSeedState(): Omit<AppState, 'stats'> {
   };
   return {
     version: '1.0.0',
+    channel: 'stable',
     master: { enabled: true, hotkey: '^!F6', startDisabled: false },
     settings: {
       theme: 'system', language: 'system', sounds: true, notifyProfileSwitch: true, maxTotalCps: 50,
@@ -74,6 +75,7 @@ export function createSeedState(): Omit<AppState, 'stats'> {
       ] },
     ],
     runtime: {
+      update: { status: 'idle', latest: null, error: null },
       activeProfileId: 'general', focusedGameProfileId: null,
       editing: { profileId: 'general', clickId: 'c1' },
       running: [], recording: null, lastRecord: null, picking: null, pinned: false, notice: null,
@@ -85,6 +87,8 @@ export interface MockCoreOptions {
   /** Listen to document key presses to emulate hotkeys, like the mockup. */
   keyboard?: boolean;
   initial?: Omit<AppState, 'stats'>;
+  /** What "Check for updates" finds: a newer version, or null for "up to date". */
+  latestVersion?: string | null;
 }
 
 export interface MockCore extends Transport {
@@ -293,6 +297,15 @@ export function createMockCore(options: MockCoreOptions = {}): MockCore {
         if (cmd.key === 'startDisabled') s.master.startDisabled = Boolean(cmd.value);
         else (s.settings as unknown as Record<string, unknown>)[cmd.key] = cmd.value;
         if (cmd.key === 'autoSwitchProfile') followActive();
+        break;
+      case 'checkUpdate': {
+        const latest = options.latestVersion ?? null;
+        s.runtime.update = latest ? { status: 'available', latest, error: null } : { status: 'upToDate', latest: null, error: null };
+        break;
+      }
+      case 'installUpdate':
+        // Nothing to install in a browser: the real core downloads the setup and restarts.
+        if (s.runtime.update.status === 'available') s.runtime.update = { ...s.runtime.update, status: 'installing' };
         break;
       case 'window': if (cmd.action === 'pin') s.runtime.pinned = !s.runtime.pinned; break;
       case 'dragWindow': break;

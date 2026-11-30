@@ -11,10 +11,10 @@ class MainWindow extends WebViewWindow {
     __New(uiFolder, devUrl := "", loaderDll := "WebView2Loader.dll") {
         this.pinned := false
         super.__New({
-            title: "Clickly", width: MainWindow.WIDTH, height: MainWindow.HEIGHT,
+            title: Channel.AppName, width: MainWindow.WIDTH, height: MainWindow.HEIGHT,
             resizable: true, minWidth: 640, minHeight: 520,
             host: MainWindow.HOST, uiFolder: uiFolder, devUrl: devUrl,
-            dataDir: EnvGet("LOCALAPPDATA") "\Clickly\WebView2", loaderDll: loaderDll
+            dataDir: Channel.CacheDir "\WebView2", loaderDll: loaderDll
         })
     }
 

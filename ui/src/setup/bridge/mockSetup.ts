@@ -34,6 +34,7 @@ export function infoFromUrl(search: string): Partial<SetupInfo> {
 export function createMockSetup(options: MockSetupOptions = {}): MockSetup {
   const info: SetupInfo = {
     version: '1.0.0',
+    channel: 'stable',
     mode: 'install',
     installed: null,
     appRunning: false,

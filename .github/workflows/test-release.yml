@@ -1,0 +1,119 @@
+# Test channel (architecture D12)
+#
+# Every push to the test branch builds "Clickly Test" and publishes it as a GitHub pre-release
+# tagged v<current version>-test.<run number>, for example v1.0.3-test.12. Clickly Test installs
+# next to Clickly, and its updater looks only at these pre-releases, so a test build is one
+# click away from the installed copy.
+#
+# It doesn't touch the changelog, the version files, or release-please: stable releases still
+# come only from main (release.yml). Pre-releases are never marked "latest", so the README's
+# download link and the stable updater keep pointing at the stable release.
+# Only the newest KEEP test pre-releases are kept.
+name: Test release
+
+on:
+  push:
+    branches: [test]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-release
+  cancel-in-progress: false
+
+env:
+  AHK_VERSION: 2.0.32
+  AHK2EXE_VERSION: 1.1.37.02a2
+  KEEP: 5
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick the version
+        run: |
+          $base = (Get-Content .release-please-manifest.json -Raw | ConvertFrom-Json).'.'
+          $version = "$base-test.${{ github.run_number }}"
+          "VERSION=$version" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "TAG=v$version" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Building Clickly Test $version"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install UI dependencies and run tests
+        working-directory: ui
+        run: |
+          npm ci
+          npm test
+
+      - name: Install AutoHotkey v2 and Ahk2Exe
+        run: |
+          $ahk = Join-Path $env:RUNNER_TEMP 'ahk'
+          New-Item -ItemType Directory -Force "$ahk\Compiler" | Out-Null
+          $zip = Join-Path $env:RUNNER_TEMP 'ahk.zip'
+          Invoke-WebRequest "https://github.com/AutoHotkey/AutoHotkey/releases/download/v$env:AHK_VERSION/AutoHotkey_$env:AHK_VERSION.zip" -OutFile $zip
+          Expand-Archive $zip -DestinationPath $ahk -Force
+          $zip = Join-Path $env:RUNNER_TEMP 'ahk2exe.zip'
+          Invoke-WebRequest "https://github.com/AutoHotkey/Ahk2Exe/releases/download/Ahk2Exe$env:AHK2EXE_VERSION/Ahk2Exe$env:AHK2EXE_VERSION.zip" -OutFile $zip
+          Expand-Archive $zip -DestinationPath "$ahk\Compiler" -Force
+          foreach ($f in "$ahk\AutoHotkey64.exe", "$ahk\Compiler\Ahk2Exe.exe") {
+            if (-not (Test-Path $f)) { throw "$f not found after extracting" }
+          }
+          "AHK_DIR=$ahk" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build ClicklyTest.exe and ClicklyTestSetup.exe
+        run: |
+          ./build/build.ps1 `
+            -Ahk2Exe "$env:AHK_DIR\Compiler\Ahk2Exe.exe" `
+            -Base "$env:AHK_DIR\AutoHotkey64.exe" `
+            -Channel test -Version $env:VERSION
+
+      - name: Publish the pre-release
+        run: |
+          $subject = git log -1 --format=%s
+          $notes = @(
+            "Test build of ``$env:GITHUB_SHA`` from the ``test`` branch: $subject",
+            '',
+            'Installs as **Clickly Test**, next to Clickly, with its own settings.',
+            'Not tested yet: use it to try changes before they reach a stable release.'
+          ) -join "`n"
+          gh release create $env:TAG `
+            build/out/ClicklyTestSetup.exe `
+            build/out/ClicklyTestSetup.exe.sha256 `
+            --target $env:GITHUB_SHA `
+            --title "Clickly Test $env:VERSION" `
+            --notes $notes `
+            --prerelease `
+            --latest=false
+
+      - name: Remove old test pre-releases
+        run: |
+          $tests = gh release list --limit 100 --json tagName,isPrerelease,createdAt | ConvertFrom-Json |
+            Where-Object { $_.isPrerelease -and $_.tagName -match '-test\.\d+$' } |
+            Sort-Object createdAt -Descending
+          $tests | Select-Object -Skip ([int]$env:KEEP) | ForEach-Object {
+            Write-Host "Deleting $($_.tagName)"
+            gh release delete $_.tagName --yes --cleanup-tag
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clickly-test-${{ env.VERSION }}
+          path: |
+            build/out/ClicklyTestSetup.exe
+            build/out/ClicklyTestSetup.exe.sha256
+            build/out/ClicklyTest.exe
+            build/out/ClicklyTest.exe.sha256

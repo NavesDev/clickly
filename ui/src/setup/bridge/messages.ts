@@ -12,6 +12,8 @@ export interface InstallOptions {
 
 export interface SetupInfo {
   version: string;
+  /** "test" installs Clickly Test, next to Clickly (architecture D12). */
+  channel: 'stable' | 'test';
   mode: 'install' | 'uninstall';
   installed: { version: string; folder: string } | null;
   appRunning: boolean;

@@ -1,14 +1,16 @@
 ; Bridge: UI ↔ core messages (architecture D2).
 ; UI → core: commands posted by window.chrome.webview.postMessage, validated here.
+; checkUpdate and installUpdate go to the Updater (D12).
 ; Core → UI: a full state snapshot after every change, and ticks at most 10 times per second.
 #Requires AutoHotkey v2.0
 
 class Bridge {
     static TICK_MS := 100
 
-    __New(state, window) {
+    __New(state, window, updater := "") {
         this.state := state
         this.window := window
+        this.updater := updater
         this.tickFn := ObjBindMethod(this, "SendTick")
         this.ticking := false
         window.OnMessage := ObjBindMethod(this, "OnMessage")
@@ -47,12 +49,19 @@ class Bridge {
                 case "cancelRecord": s.CancelRecord()
                 case "pickPoint": s.BeginPick(Bridge.Str(msg, "clickId"))
                 case "setSetting": s.SetSetting(Bridge.Str(msg, "key"), msg.Has("value") ? msg["value"] : "")
+                case "checkUpdate": this.UpdateAction("Check")
+                case "installUpdate": this.UpdateAction("Install")
                 case "window": this.WindowAction(Bridge.Str(msg, "action"))
                 case "dragWindow": this.window.Drag()
             }
         } catch as e {
             OutputDebug("Clickly: command " msg["type"] " failed: " e.Message)
         }
+    }
+
+    UpdateAction(method) {
+        if this.updater != ""
+            this.updater.%method%()
     }
 
     WindowAction(action, *) {

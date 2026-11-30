@@ -5,7 +5,8 @@ class Config {
     static SCHEMA_VERSION := 1
     static SAVE_DELAY := 300   ; ms, coalesces bursts such as dragging the speed slider
 
-    static DefaultPath() => EnvGet("APPDATA") "\Clickly\config.json"
+    ; %APPDATA%\Clickly, or %APPDATA%\Clickly Test for the test channel (D12).
+    static DefaultPath() => Channel.DataDir "\config.json"
 
     ; Returns a normalized config object. A missing file gives the defaults; an unreadable
     ; file is kept as config.json.bad and replaced by the defaults.

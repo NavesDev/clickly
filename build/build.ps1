@@ -5,15 +5,28 @@
 #   4. build/out/setup-resources.ahk embeds ui/dist-setup, WebView2Loader.dll and Clickly.exe; Ahk2Exe compiles setup/ClicklySetup.ahk
 #   5. optional code signing (-CertThumbprint), then a SHA-256 hash next to each .exe
 #
-# Usage: powershell -ExecutionPolicy Bypass -File build\build.ps1 [-Ahk2Exe <path>] [-SkipUi] [-CertThumbprint <sha1>]
+# Channels (architecture D12): -Channel test builds "Clickly Test" (ClicklyTest.exe and
+# ClicklyTestSetup.exe), which installs next to the stable app with its own folders and settings.
+# -Version overrides the version the app reports and updates by, e.g. 1.0.3-test.12; the .exe
+# file version stays the numeric one from the source.
+#
+# Usage: powershell -ExecutionPolicy Bypass -File build\build.ps1 [-Ahk2Exe <path>] [-SkipUi]
+#        [-CertThumbprint <sha1>] [-Channel stable|test] [-Version <x.y.z[-test.n]>]
 param(
     [string]$Ahk2Exe = "$env:LOCALAPPDATA\Programs\AutoHotkey\Compiler\Ahk2Exe.exe",
     [string]$Base = "$env:LOCALAPPDATA\Programs\AutoHotkey\v2\AutoHotkey64.exe",
     [switch]$SkipUi,
     [string]$CertThumbprint = '',
-    [string]$TimestampUrl = 'http://timestamp.digicert.com'
+    [string]$TimestampUrl = 'http://timestamp.digicert.com',
+    [ValidateSet('stable', 'test')]
+    [string]$Channel = 'stable',
+    [ValidatePattern('^$|^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$')]
+    [string]$Version = ''
 )
 $ErrorActionPreference = 'Stop'
+$appName = if ($Channel -eq 'test') { 'ClicklyTest' } else { 'Clickly' }
+# Read by src\common\Channel.ahk and src\Clickly.ahk in the compiled app and setup.
+$channelLines = @("global CLICKLY_CHANNEL := `"$Channel`"", "global CLICKLY_BUILD_VERSION := `"$Version`"")
 $root = Split-Path $PSScriptRoot -Parent
 $out = Join-Path $PSScriptRoot 'out'
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -90,21 +103,21 @@ foreach ($icon in 'clickly.ico', 'clickly-off.ico') {
     $appEntries += @{ Source = (Join-Path $PSScriptRoot "icons\$icon"); Name = "icons/$icon" }
 }
 $appEntries += $loaderEntry
-Write-ResourceList (Join-Path $out 'resources.ahk') $appEntries 'CLICKLY_RESOURCES'
-$app = Join-Path $out 'Clickly.exe'
+Write-ResourceList (Join-Path $out 'resources.ahk') $appEntries 'CLICKLY_RESOURCES' $channelLines
+$app = Join-Path $out "$appName.exe"
 Invoke-Ahk2Exe (Join-Path $root 'src\Clickly.ahk') $app
 # Sign the app before embedding it, so the installed Clickly.exe is signed too.
 Complete-Exe $app
 
 # ── ClicklySetup.exe ─────────────────────────────────────────────────────────
-$version = (Get-Item $app).VersionInfo.FileVersion -replace '\.0$', ''
+$version = if ($Version) { $Version } else { (Get-Item $app).VersionInfo.FileVersion -replace '\.0$', '' }
 $setupEntries = @(Get-DistEntries (Join-Path $root 'ui\dist-setup') 'ui')
 $setupEntries += $loaderEntry
 $setupEntries += @{ Source = $app; Name = 'payload/Clickly.exe'; OnDemand = $true }
-Write-ResourceList (Join-Path $out 'setup-resources.ahk') $setupEntries 'SETUP_UI_RESOURCES' @(
+Write-ResourceList (Join-Path $out 'setup-resources.ahk') $setupEntries 'SETUP_UI_RESOURCES' (@(
     'global SETUP_PAYLOAD_RESOURCE := "payload/Clickly.exe"',
     "global SETUP_PAYLOAD_VERSION := `"$version`""
-)
-$setup = Join-Path $out 'ClicklySetup.exe'
+) + $channelLines)
+$setup = Join-Path $out "${appName}Setup.exe"
 Invoke-Ahk2Exe (Join-Path $root 'setup\ClicklySetup.ahk') $setup
 Complete-Exe $setup

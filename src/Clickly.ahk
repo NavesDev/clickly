@@ -1,8 +1,9 @@
 ; Clickly: entry point. Loads the config, builds the core, and opens the window.
 ;
-; Run from source:   AutoHotkey64.exe src\Clickly.ahk [--dev] [--startup]
+; Run from source:   AutoHotkey64.exe src\Clickly.ahk [--dev] [--startup] [--channel=test]
 ;   --dev      loads the UI from the Vite dev server (npm run dev in ui/) instead of ui\dist
 ;   --startup  started by Windows: stays in the tray when "Minimize to tray" is on
+;   --channel  runs as the test channel, with its own settings folder (D12)
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 #Warn VarUnset, Off
@@ -26,6 +27,8 @@ ProcessSetPriority("AboveNormal")
 #Include core\HotkeyManager.ahk
 #Include core\FocusWatcher.ahk
 #Include core\Config.ahk
+#Include core\Updater.ahk
+#Include common\Channel.ahk
 #Include common\WebView2Check.ahk
 #Include common\WebViewWindow.ahk
 #Include common\Resources.ahk
@@ -36,6 +39,9 @@ ProcessSetPriority("AboveNormal")
 #Include *i ..\build\out\resources.ahk
 
 global CLICKLY_VERSION := "1.0.3" ; x-release-please-version
+; Test builds carry their own version, like 1.0.3-test.12 (D12).
+if A_IsCompiled && IsSet(CLICKLY_BUILD_VERSION) && CLICKLY_BUILD_VERSION != ""
+    CLICKLY_VERSION := CLICKLY_BUILD_VERSION
 global App := {}
 Main()
 
@@ -43,6 +49,7 @@ Main() {
     args := Map()
     for a in A_Args
         args[a] := true
+    Channel.FromArgs(A_Args)
 
     ; Sent by ClicklySetup (D11): saves "Start with Windows" and creates or removes its shortcut (D7),
     ; then exits without opening the app, so the app stays the only owner of that shortcut.
@@ -51,25 +58,52 @@ Main() {
 
     ; AHK names are case-insensitive: a local named after a class (state, bridge, tray) would hide
     ; that class inside this function and fail with UnsetError. Hence the "app" prefixes.
+    CloseOtherChannel(args.Has("--startup"))
     files := AppFiles(args.Has("--dev"))
-    appState := State(Config.Load(Config.DefaultPath()), CLICKLY_VERSION)
+    appState := State(Config.Load(Config.DefaultPath()), CLICKLY_VERSION, Channel.Id)
     engine := ClickEngine(appState)
     hotkeys := HotkeyManager(appState)
     appState.Attach(engine, hotkeys)
     saver := ConfigSaver(Config.DefaultPath(), appState)
     focus := FocusWatcher(appState)
     window := MainWindow(files.ui, args.Has("--dev") ? "http://localhost:5173" : "", files.loader)
-    appBridge := Bridge(appState, window)
+    updater := Updater(appState, Channel.Id)
+    appBridge := Bridge(appState, window, updater)
     appTray := Tray(appState, window, files.iconOn, files.iconOff)
     appState.Subscribe((info) => info.settings.Has("startWithWindows") && Startup.Apply(appState.settings.startWithWindows))
 
     ; Keep everything alive, and release held buttons on every exit path.
     global App := { state: appState, engine: engine, hotkeys: hotkeys, saver: saver, focus: focus,
-        window: window, bridge: appBridge, tray: appTray }
+        window: window, bridge: appBridge, tray: appTray, updater: updater }
     OnExit(OnAppExit)
 
     if !(args.Has("--startup") && appState.settings.minimizeToTray)
         window.Show()
+
+    ; Only on startup and from the Settings button, never in the background (D12).
+    ; From source there's nothing to update, so it only checks on request.
+    if A_IsCompiled
+        updater.Check(true)
+}
+
+; Clickly and Clickly Test register the same global hotkeys, so only one may run (D12).
+; When started by Windows it doesn't ask: the one already running wins and this one exits.
+CloseOtherChannel(silent) {
+    other := Channel.OtherAppExe
+    if !ProcessExist(other)
+        return
+    if silent
+        ExitApp(0)
+    answer := MsgBox(Channel.OtherAppName " is running, and it uses the same hotkeys.`n`n"
+        "Close " Channel.OtherAppName " and open " Channel.AppName "?", Channel.AppName, "YesNo Icon?")
+    if answer != "Yes"
+        ExitApp(0)
+    ; Closing its hidden main window lets it release held buttons and save its config.
+    prev := DetectHiddenWindows(true)
+    try WinClose("ahk_class AutoHotkey ahk_exe " other)
+    DetectHiddenWindows(prev)
+    if ProcessWaitClose(other, 5)
+        ProcessClose(other)
 }
 
 OnAppExit(reason, code) {
@@ -92,7 +126,7 @@ AppFiles(dev) {
         return { ui: ui, iconOn: root "\build\icons\clickly.ico", iconOff: root "\build\icons\clickly-off.ico",
             loader: WebViewWindow.LoaderDll(root) }
     }
-    dir := EnvGet("LOCALAPPDATA") "\Clickly\app\" CLICKLY_VERSION
+    dir := Channel.CacheDir "\app\" CLICKLY_VERSION
     if !FileExist(dir "\ui\index.html")
         Resources.ExtractAll(CLICKLY_RESOURCES, dir)
     return { ui: dir "\ui", iconOn: dir "\icons\clickly.ico", iconOff: dir "\icons\clickly-off.ico",
@@ -103,7 +137,7 @@ AppFiles(dev) {
 ApplyStartup(enabled) {
     try {
         path := Config.DefaultPath()
-        appState := State(Config.Load(path), CLICKLY_VERSION)
+        appState := State(Config.Load(path), CLICKLY_VERSION, Channel.Id)
         appState.SetSetting("startWithWindows", enabled)
         Startup.Apply(enabled)
         Config.Save(path, appState)
