@@ -7,7 +7,6 @@
 **A modern, open-source auto clicker for Windows.**<br>
 Several clicks at once, per-game profiles, and hotkeys that get out of the way when you don't need them.
 
-[![Latest release](https://img.shields.io/github/v/release/NavesDev/clickly?label=release&color=2f6fd6)](https://github.com/NavesDev/clickly/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f6fd6)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-2f6fd6)
 ![AutoHotkey v2](https://img.shields.io/badge/AutoHotkey-v2-2f6fd6)
@@ -143,9 +142,9 @@ powershell -ExecutionPolicy Bypass -File build\build.ps1   # Clickly.exe and Cli
 ### Contributing and releases
 1. Work on a feature branch or directly on `test`.
 2. Push or merge into **`test`**. That publishes a Clickly Test pre-release, so the change can be installed and tried.
-3. Once the fixes pass and the change is approved, merge `test` into **`main`**.
+3. Once the fixes pass and the change is approved, open a pull request from `test` to **`main`** and merge it with **Create a merge commit** (not squash), so `main` keeps every commit. A workflow fills the pull request with the changes it brings, and release-please turns each commit into a line of the release notes. After the release, `test` is brought up to date with `main` automatically.
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:` → minor, `fix:` → patch, `feat!:` → major). Every push to `main` with a `feat` or `fix` becomes a release on its own: [release-please](https://github.com/googleapis/release-please) bumps the version and the [changelog](CHANGELOG.md), tags it, and a Windows job builds `ClicklySetup.exe` and attaches it to the release with its SHA-256. To rebuild an existing release, run the **Release** workflow by hand with its tag.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:` → minor, `fix:` → patch, `feat!:` → major). Commit subjects are what users read in the release notes, so write them for users. Every push to `main` with a `feat` or `fix` becomes a release on its own: [release-please](https://github.com/googleapis/release-please) bumps the version and the [changelog](CHANGELOG.md), tags it, and a Windows job builds `ClicklySetup.exe` and attaches it to the release with its SHA-256. To rebuild an existing release, run the **Release** workflow by hand with its tag.
 
 Code, comments and docs are in English. UI text lives in `ui/src/shared/i18n/` (`en.json`, `pt-BR.json`).
 
