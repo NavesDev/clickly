@@ -247,3 +247,26 @@ button.keycap:hover { border-color: var(--border-accent); }
 }
 .iconTileSmall { width: 30px; height: 30px; font-size: 16px; }
 .slider[data-disabled] { opacity: .45; cursor: not-allowed; }
+
+/* Collapse: height and fade, for panels that open in place (the click editor). */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows .26s cubic-bezier(.2, .7, .2, 1), opacity .2s ease;
+}
+.collapse[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.collapse[aria-hidden="true"] { pointer-events: none; }
+.collapseInner { min-height: 0; overflow: hidden; }
+
+/* Press and state transitions on the basic controls. */
+.button { transition: background .15s, border-color .15s, transform .1s; }
+.button:active:not(:disabled) { transform: scale(.97); }
+.switch { transition: background .2s; }
+.switch::after { transition: left .2s cubic-bezier(.3, .7, .3, 1.2), width .15s; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+.switch:active::after { width: 19px; }
+.switch[aria-checked="true"]:active::after { left: 15px; }
+.card:active { transform: scale(.98); }
+.card { transition: background .15s, border-color .15s, color .15s, box-shadow .15s, transform .1s; }
+.keycap { transition: border-color .15s, background .15s, color .15s; }
+.chip { transition: background .2s, color .2s; }

@@ -44,7 +44,9 @@ function Shell() {
       <div className={s.body} style={{ '--side-w': `${sideWidth}px` } as CSSProperties}>
         <Sidebar tab={tab} onTab={setTab} width={sideWidth} onResize={setSideWidth} />
         <main className={s.main} role="tabpanel">
-          <Content />
+          <div key={tab} className="tabEnter">
+            <Content />
+          </div>
         </main>
       </div>
     </div>

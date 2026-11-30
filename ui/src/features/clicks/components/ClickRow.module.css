@@ -48,3 +48,9 @@
 }
 .play:hover { background: var(--bg-neutral); }
 .play.on { background: var(--fill-danger); color: var(--on-danger); border: none; }
+.row.selected::before { animation: barIn .22s ease-out; }
+@keyframes barIn { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.row:active { transform: scale(.995); }
+.row { transition: background .15s, border-color .15s, transform .1s; }
+.play { transition: background .15s, color .15s, transform .1s; }
+.play:active { transform: scale(.92); }

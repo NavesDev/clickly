@@ -1,5 +1,5 @@
 import { useT } from '../../shared/i18n';
-import { Button, SectionTitle, Select } from '../../shared/ui';
+import { Button, Collapse, SectionTitle, Select } from '../../shared/ui';
 import { StatusPanel } from '../status';
 import { ClickEditor } from './components/ClickEditor';
 import { ClickList } from './components/ClickList';
@@ -27,9 +27,14 @@ export function ClickTab() {
         </div>
       </div>
       <ClickList profileId={profile.id} selectedId={click?.id ?? null} />
-      {click
-        ? <ClickEditor click={click} canRemove={profile.clicks.length > 1} picking={picking === click.id} />
-        : <p style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', margin: '14px 0 0' }}>{t('clicks.selectHint')}</p>}
+      <Collapse open={click !== null}>
+        {click && (
+          <div key={click.id} className="fadeIn">
+            <ClickEditor click={click} canRemove={profile.clicks.length > 1} picking={picking === click.id} />
+          </div>
+        )}
+      </Collapse>
+      {!click && <p className="fadeIn" style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', margin: '14px 0 0' }}>{t('clicks.selectHint')}</p>}
     </div>
   );
 }

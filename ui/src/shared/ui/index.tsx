@@ -1,6 +1,6 @@
 import * as RadixSelect from '@radix-ui/react-select';
 import * as RadixSlider from '@radix-ui/react-slider';
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
 import type { MouseButton } from '../types';
 import s from './ui.module.css';
 
@@ -179,6 +179,35 @@ export function MouseButtonIcon({ button }: { button: MouseButton }) {
 export function mouseButtonIcon(button: MouseButton) {
   return BUTTON_ICONS[button];
 }
+
+/**
+ * Opens and closes its content with a height and fade animation. While closing, it keeps showing
+ * the last content and hides it from assistive technology, then unmounts it.
+ */
+export function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
+  const [mounted, setMounted] = useState(open);
+  const [expanded, setExpanded] = useState(false);
+  const last = useRef<ReactNode>(children);
+  if (open) last.current = children;
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      // One frame collapsed first, so the opening animates.
+      const id = requestAnimationFrame(() => setExpanded(true));
+      return () => cancelAnimationFrame(id);
+    }
+    setExpanded(false);
+    const timer = setTimeout(() => setMounted(false), COLLAPSE_MS);
+    return () => clearTimeout(timer);
+  }, [open]);
+  if (!mounted && !open) return null;
+  return (
+    <div className={s.collapse} data-open={open && expanded} aria-hidden={!open || undefined}>
+      <div className={s.collapseInner}>{open ? children : last.current}</div>
+    </div>
+  );
+}
+const COLLAPSE_MS = 260;
 
 export function SectionTitle({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return <p className="sectionTitle" style={style}>{children}</p>;
