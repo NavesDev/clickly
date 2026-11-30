@@ -55,7 +55,7 @@ export function createSeedState(): Omit<AppState, 'stats'> {
     channel: 'stable',
     master: { enabled: true, hotkey: '^!F6', startDisabled: false },
     settings: {
-      theme: 'system', language: 'system', sounds: true, notifyProfileSwitch: true, maxTotalCps: 50,
+      theme: 'system', language: 'system', sounds: false, notifyProfileSwitch: true, maxTotalCps: 50,
       sendMode: 'input', startWithWindows: false, minimizeToTray: true, autoSwitchProfile: true,
       pauseOnFocusChange: true, warnConflicts: true,
     },

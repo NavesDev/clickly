@@ -219,9 +219,16 @@ Test("normalize repairs bad values", () => (
 ))
 Test("migration from version 0", () => (
     raw := Config.Migrate(JSON.parse('{"master":false,"settings":{"sendMode":"compatibility","maxTotalCps":"unlimited"},"profiles":[{"id":"general","builtin":true,"clicks":[{"button":"Right","mode":"Hold"}]}]}')),
-    Eq(raw["schemaVersion"], 1), c := Model.NormalizeConfig(raw),
+    Eq(raw["schemaVersion"], 2), c := Model.NormalizeConfig(raw),
     Eq(c.master.enabled, false), Eq(c.settings.sendMode, "event"), Eq(c.settings.maxTotalCps, 0),
     Eq(c.profiles[1].clicks[1].button, "right"), Eq(c.profiles[1].clicks[1].mode, "hold")
+))
+Test("sounds are off by default, and version 1 files turn them off once", () => (
+    Eq(Model.NormalizeConfig(Map()).settings.sounds, false, "default"),
+    c := Model.NormalizeConfig(Config.Migrate(JSON.parse('{"schemaVersion":1,"settings":{"sounds":true}}'))),
+    Eq(c.settings.sounds, false, "v1 migrated"),
+    c := Model.NormalizeConfig(Config.Migrate(JSON.parse('{"schemaVersion":2,"settings":{"sounds":true}}'))),
+    Eq(c.settings.sounds, true, "a choice made after the change is kept")
 ))
 Test("config round trip with atomic save", () => (
     path := A_Temp "\clickly-test-" A_TickCount ".json",
@@ -256,7 +263,7 @@ Test("remove click keeps one, remove profile keeps General", () => (
 ))
 Test("change events are batched", () => (
     s := MakeState(), calls := [], s.Subscribe((i) => calls.Push(i)),
-    s.SetSetting("sounds", false), s.AddClick("general"), s.Flush(),
+    s.SetSetting("sounds", true), s.AddClick("general"), s.Flush(),
     Eq(calls.Length, 1), Eq(calls[1].persist, true), Eq(calls[1].rebind, true), IsTrue(calls[1].settings.Has("sounds"))
 ))
 

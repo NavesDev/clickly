@@ -2,7 +2,7 @@
 #Requires AutoHotkey v2.0
 
 class Config {
-    static SCHEMA_VERSION := 1
+    static SCHEMA_VERSION := 2
     static SAVE_DELAY := 300   ; ms, coalesces bursts such as dragging the speed slider
 
     ; %APPDATA%\Clickly, or %APPDATA%\Clickly Test for the test channel (D12).
@@ -30,6 +30,8 @@ class Config {
         version := raw.Has("schemaVersion") && IsNumber(raw["schemaVersion"]) ? Integer(raw["schemaVersion"]) : 0
         if version < 1
             Config.MigrateV0(raw)
+        if version < 2
+            Config.MigrateV1(raw)
         raw["schemaVersion"] := Config.SCHEMA_VERSION
         return raw
     }
@@ -55,6 +57,13 @@ class Config {
                                 if c.Has(key) && !IsObject(c[key])
                                     c[key] := StrLower(c[key])
                         }
+    }
+
+    ; Version 1: sounds were on by default, and every saved file has "sounds": true even if the
+    ; user never chose it. The cues changed and are now off by default, so turn them off once.
+    static MigrateV1(raw) {
+        if raw.Has("settings") && raw["settings"] is Map
+            raw["settings"]["sounds"] := false
     }
 
     ; Writes to a .tmp file, then renames it over the target, so a power cut can't corrupt it.
