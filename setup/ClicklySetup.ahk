@@ -80,18 +80,20 @@ Main() {
 }
 
 ; Returns the exit code: 0 on success.
-RunSilent(installer, uninstall, payload, version, setupExe, launch := false) {
+; inst, not installer: AHK names ignore case, and a parameter named installer would hide the
+; Installer class used below for APP_EXE.
+RunSilent(inst, uninstall, payload, version, setupExe, launch := false) {
     installed := ""
     try {
         if uninstall {
-            installer.Uninstall(true)
+            inst.Uninstall(true)
         } else {
-            installed := installer.Detect()
-            options := installed ? installer.ReinstallOptions(installed)
-                : { folder: installer.defaultFolder, startMenu: true, desktop: false, startWithWindows: "" }
+            installed := inst.Detect()
+            options := installed ? inst.ReinstallOptions(installed)
+                : { folder: inst.defaultFolder, startMenu: true, desktop: false, startWithWindows: "" }
             if !WebView2Check.IsInstalled() && !WebView2Check.Ensure()
                 return 2
-            installer.Install(payload.Call(), version, setupExe, options)
+            inst.Install(payload.Call(), version, setupExe, options)
             if launch
                 try Run('"' options.folder "\" Installer.APP_EXE '"', options.folder)
         }
