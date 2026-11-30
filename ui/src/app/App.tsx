@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { ClickTab } from '../features/clicks';
 import { HotkeysTab } from '../features/hotkeys';
 import { DisabledBanner } from '../features/master';
@@ -8,7 +8,7 @@ import { useLocale } from '../shared/i18n';
 import { useHasState } from '../shared/state';
 import s from './App.module.css';
 import { DevBar } from './DevBar';
-import { Sidebar, type TabId } from './Sidebar';
+import { Sidebar, useSidebarWidth, type TabId } from './Sidebar';
 import { TitleBar } from './TitleBar';
 
 const TAB_CONTENT: Record<TabId, () => JSX.Element> = {
@@ -25,6 +25,7 @@ export function App() {
 
 function Shell() {
   const [tab, setTab] = useState<TabId>('click');
+  const [sideWidth, setSideWidth] = useSidebarWidth();
   const theme = useTheme();
   const locale = useLocale();
   useEffect(() => {
@@ -40,8 +41,8 @@ function Shell() {
       <TitleBar />
       <DisabledBanner />
       <DevBar />
-      <div className={s.body}>
-        <Sidebar tab={tab} onTab={setTab} />
+      <div className={s.body} style={{ '--side-w': `${sideWidth}px` } as CSSProperties}>
+        <Sidebar tab={tab} onTab={setTab} width={sideWidth} onResize={setSideWidth} />
         <main className={s.main} role="tabpanel">
           <Content />
         </main>
