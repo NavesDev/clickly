@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/NavesDev/clickly/compare/v1.2.0...v1.2.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ui:** keep card backgrounds the same while clicking or in use ([40d0325](https://github.com/NavesDev/clickly/commit/40d03257713475b10090412238e8b8be2d252dd2))
+
 ## [1.2.0](https://github.com/NavesDev/clickly/compare/v1.1.1...v1.2.0) (2026-11-30)
 
 

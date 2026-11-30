@@ -15,7 +15,7 @@
 ;@Ahk2Exe-SetName Clickly Setup
 ;@Ahk2Exe-SetDescription Clickly Setup
 ; x-release-please-start-version
-;@Ahk2Exe-SetVersion 1.2.0
+;@Ahk2Exe-SetVersion 1.2.1
 ; x-release-please-end
 ;@Ahk2Exe-SetCopyright MIT License
 ;@Ahk2Exe-SetMainIcon ..\build\icons\clickly.ico
