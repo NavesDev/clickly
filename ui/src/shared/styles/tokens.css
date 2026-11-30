@@ -1,6 +1,6 @@
 /* Theme tokens from the approved mockup. Light by default, dark via the system or data-theme. */
 :root {
-  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Poppins", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
   --radius: 8px;
   --radius-lg: 12px;
