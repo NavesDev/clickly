@@ -27,7 +27,16 @@ class WebViewWindow {
         this.gui.BackColor := WebViewWindow.SystemUsesDarkTheme() ? "232322" : "FFFFFF"
         this.gui.OnEvent("Size", ObjBindMethod(this, "OnSize"))
         this.gui.OnEvent("Close", (*) => (this.OnCloseRequest ? this.OnCloseRequest.Call() : ExitApp()))
+        this.resizable := resizable
+        if resizable {
+            ; A resizable window without a caption still gets a white strip at the top from Windows
+            ; (the sizing frame). Drop the whole non-client area and handle resizing ourselves.
+            OnMessage(0x83, ObjBindMethod(this, "OnNcCalcSize"))   ; WM_NCCALCSIZE
+            OnMessage(0x84, ObjBindMethod(this, "OnNcHitTest"))    ; WM_NCHITTEST
+        }
         this.gui.Show(Format("w{} h{} Hide", o.width, o.height))
+        if resizable   ; SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE
+            DllCall("SetWindowPos", "Ptr", this.gui.Hwnd, "Ptr", 0, "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x37)
 
         loader := WebViewWindow.Opt(o, "loaderDll", "WebView2Loader.dll")
         try {
@@ -62,7 +71,7 @@ class WebViewWindow {
             this.wv.SetVirtualHostNameToFolderMapping(o.host, o.uiFolder, WebView2.HOST_RESOURCE_ACCESS_KIND.ALLOW)
             this.wv.Navigate("https://" o.host "/" WebViewWindow.Opt(o, "page", "index.html"))
         }
-        this.wvc.Fill()
+        this.FitWebView()
         this.ready := true
     }
 
@@ -79,7 +88,7 @@ class WebViewWindow {
 
     OnSize(gui, minMax, w, h) {
         if minMax != -1 && this.HasOwnProp("wvc")
-            try this.wvc.Fill()
+            try this.FitWebView()
     }
 
     ; The controller is created while the Gui is still hidden, so WebView2 starts with IsVisible = false.
@@ -88,10 +97,67 @@ class WebViewWindow {
     Show() {
         this.gui.Show()
         try this.wvc.IsVisible := true
-        try this.wvc.Fill()
+        try this.FitWebView()
         WinActivate("ahk_id " this.gui.Hwnd)
         try this.wvc.MoveFocus(0)
     }
+
+    ; The WebView covers the client area. A resizable window keeps a thin margin around it, painted
+    ; in the page's background colour, where OnNcHitTest offers the resize edges (the WebView
+    ; would otherwise take every mouse message).
+    FitWebView() {
+        DllCall("GetClientRect", "Ptr", this.gui.Hwnd, "Ptr", rc := Buffer(16))
+        if this.resizable && !WebViewWindow.IsMaximized(this.gui.Hwnd) {
+            b := this.ResizeBorder()
+            NumPut("Int", b, "Int", b, "Int", NumGet(rc, 8, "Int") - b, "Int", NumGet(rc, 12, "Int") - b, rc)
+        }
+        this.wvc.Bounds := rc
+    }
+
+    ; Matches the page's --surface colour (ui/src/shared/styles/tokens.css).
+    SetDark(dark) {
+        color := dark ? "232322" : "FFFFFF"
+        if this.gui.BackColor != color
+            this.gui.BackColor := color
+    }
+
+    ResizeBorder() => Round(WebViewWindow.RESIZE_BORDER * WebViewWindow.Dpi(this.gui.Hwnd) / 96)
+
+    OnNcCalcSize(wParam, lParam, msg, hwnd) {
+        if hwnd != this.gui.Hwnd || !wParam
+            return
+        ; The whole window is client area. Maximized, Windows places it past the screen edge by the
+        ; frame size, so pull the edges back in.
+        if WebViewWindow.IsMaximized(hwnd) {
+            dpi := WebViewWindow.Dpi(hwnd)
+            f := DllCall("GetSystemMetricsForDpi", "Int", 32, "UInt", dpi) + DllCall("GetSystemMetricsForDpi", "Int", 92, "UInt", dpi)
+            NumPut("Int", NumGet(lParam, 0, "Int") + f, "Int", NumGet(lParam, 4, "Int") + f,
+                "Int", NumGet(lParam, 8, "Int") - f, "Int", NumGet(lParam, 12, "Int") - f, lParam)
+        }
+        return 0
+    }
+
+    OnNcHitTest(wParam, lParam, msg, hwnd) {
+        if hwnd != this.gui.Hwnd || WebViewWindow.IsMaximized(hwnd)
+            return
+        x := lParam << 48 >> 48, y := lParam << 32 >> 48     ; signed screen coordinates
+        WinGetPos(&wx, &wy, &ww, &wh, "ahk_id " hwnd)
+        b := this.ResizeBorder() * 2                         ; a little wider than the visible margin
+        left := x < wx + b, right := x >= wx + ww - b, top := y < wy + b, bottom := y >= wy + wh - b
+        if top
+            return left ? 13 : right ? 14 : 12              ; HTTOPLEFT, HTTOPRIGHT, HTTOP
+        if bottom
+            return left ? 16 : right ? 17 : 15              ; HTBOTTOMLEFT, HTBOTTOMRIGHT, HTBOTTOM
+        if left
+            return 10                                       ; HTLEFT
+        if right
+            return 11                                       ; HTRIGHT
+        return 1                                            ; HTCLIENT
+    }
+
+    static RESIZE_BORDER := 4
+    static IsMaximized(hwnd) => DllCall("IsZoomed", "Ptr", hwnd)
+    static Dpi(hwnd) => DllCall("GetDpiForWindow", "Ptr", hwnd, "UInt") || 96
 
     ; Hidden in the tray: also hide the WebView so it stops rendering.
     Hide() {
