@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/NavesDev/clickly/compare/v1.1.1...v1.2.0) (2026-11-30)
+
+
+### Features
+
+* 100 clicks per second, profile pictures and a new look ([#16](https://github.com/NavesDev/clickly/issues/16)) ([a815cf1](https://github.com/NavesDev/clickly/commit/a815cf1d8f6b36a7d6333eaefa7641f5ab2cc344))
+
 ## [1.1.1](https://github.com/NavesDev/clickly/compare/v1.1.0...v1.1.1) (2026-11-30)
 
 
