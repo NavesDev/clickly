@@ -51,6 +51,8 @@ MakeState(text := "") {
     e := ClickEngine(s)
     e.log := []
     e.sender := (c, action) => e.log.Push(c.id ":" action)
+    e.buttonDown := true
+    e.isDown := (c) => e.buttonDown
     s.Attach(e)
     return s
 }
@@ -144,6 +146,21 @@ Test("engine: double click and hold button", () => (
     s.UpdateClick("c1", Map("hold", true)), s.StartClick("c1"), Eq(e.log[1], "c1:Down"),
     e.Tick(), Eq(e.total, 0, "hold doesn't click"),
     s.StopClick("c1"), Eq(e.log[2], "c1:Up", "always released")
+))
+Test("engine: a held button is pressed again after a physical click releases it", () => (
+    s := MakeState(), e := s.engine,
+    s.UpdateClick("c1", Map("hold", true)), s.StartClick("c1"), IsTrue(e.timerOn, "held buttons are watched"),
+    e.Tick(), Eq(e.log.Length, 1, "still down: nothing sent"),
+    e.buttonDown := false, e.Tick(), Eq(e.log[2], "c1:Down", "pressed again"),
+    s.StopClick("c1"), IsTrue(!e.timerOn, "timer off")
+))
+Test("engine: turning hold off while running releases the button", () => (
+    s := MakeState(), e := s.engine,
+    s.UpdateClick("c1", Map("hold", true)), s.StartClick("c1"),
+    s.UpdateClick("c1", Map("hold", false)), Eq(e.log[2], "c1:Up", "released before clicking"),
+    IsTrue(e.running.Has("c1"), "keeps running as normal clicks"),
+    e.Tick(), Eq(e.log[3], "c1:Click"),
+    s.StopClick("c1")
 ))
 Test("engine: stop after N clicks", () => (
     s := MakeState(), e := s.engine, s.UpdateClick("c1", Map("stopAfter", 3)), s.StartClick("c1"),
