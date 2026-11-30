@@ -19,6 +19,18 @@ describe('ProfilesTab', () => {
     expect(within(screen.getByTestId('profile-p_roblox')).getByText('Off')).toBeInTheDocument();
   });
 
+  it('shows a picture for each profile: the game icon, else a known logo, else a gamepad', async () => {
+    app = await renderApp();
+    await openTab();
+    expect(screen.getByTestId('profile-p_minecraft').querySelector('.ti-brand-minecraft')).not.toBeNull();
+    expect(screen.getByTestId('profile-p_cookie').querySelector('.ti-cookie')).not.toBeNull();
+    expect(screen.getByTestId('profile-general').querySelector('.ti-world')).not.toBeNull();
+    await pick(app.user, 'Simulate focused window', 'newgame.exe');
+    await app.user.click(screen.getByRole('button', { name: /link/i }));
+    const linked = screen.getAllByTestId(/^profile-p_/).at(-1)!;
+    expect(linked.querySelector('.ti-device-gamepad-2')).not.toBeNull();
+  });
+
   it('disabling General leaves no active profile (R1.4)', async () => {
     app = await renderApp();
     await openTab();

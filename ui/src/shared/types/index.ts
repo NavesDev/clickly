@@ -36,6 +36,8 @@ export interface Profile {
   enabled: boolean;
   /** Executable name for game profiles, null for the General profile. */
   exe: string | null;
+  /** URL of the game's own .exe icon, once the core has saved it (null until then). */
+  icon?: string | null;
   clicks: Click[];
 }
 
