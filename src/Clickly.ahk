@@ -67,14 +67,14 @@ Main() {
     saver := ConfigSaver(Config.DefaultPath(), appState)
     focus := FocusWatcher(appState)
     window := MainWindow(files.ui, args.Has("--dev") ? "http://localhost:5173" : "", files.loader)
-    updater := Updater(appState, Channel.Id)
-    appBridge := Bridge(appState, window, updater)
+    appUpdater := Updater(appState, Channel.Id)
+    appBridge := Bridge(appState, window, appUpdater)
     appTray := Tray(appState, window, files.iconOn, files.iconOff)
     appState.Subscribe((info) => info.settings.Has("startWithWindows") && Startup.Apply(appState.settings.startWithWindows))
 
     ; Keep everything alive, and release held buttons on every exit path.
     global App := { state: appState, engine: engine, hotkeys: hotkeys, saver: saver, focus: focus,
-        window: window, bridge: appBridge, tray: appTray, updater: updater }
+        window: window, bridge: appBridge, tray: appTray, updater: appUpdater }
     OnExit(OnAppExit)
 
     if !(args.Has("--startup") && appState.settings.minimizeToTray)
@@ -83,7 +83,7 @@ Main() {
     ; Only on startup and from the Settings button, never in the background (D12).
     ; From source there's nothing to update, so it only checks on request.
     if A_IsCompiled
-        updater.Check(true)
+        appUpdater.Check(true)
 }
 
 ; Clickly and Clickly Test register the same global hotkeys, so only one may run (D12).
