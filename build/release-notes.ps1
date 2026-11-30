@@ -67,9 +67,28 @@ if ($Mode -eq 'test') {
   $out.Add("Everything in this test build $what" + $(if ($commits.Count) { ':' } else { ': nothing yet.' }))
   $out.Add('')
 } else {
-  $out.Add("Promotes the ``test`` branch to ``main``. Merging this ships a stable release with these changes.")
+  # Same sections as .github/pull_request_template.md.
+  $feats = @($commits | Where-Object Type -eq 'feat').Count
+  $fixes = @($commits | Where-Object Type -eq 'fix').Count
+  $next = ''
+  if ($StableVersion -and ($feats -or $fixes)) {
+    $v = [version]$StableVersion
+    $next = if ($commits | Where-Object Breaking) { "$($v.Major + 1).0.0" }
+      elseif ($feats) { "$($v.Major).$($v.Minor + 1).0" }
+      else { "$($v.Major).$($v.Minor).$($v.Build + 1)" }
+  }
+  $counts = @()
+  if ($feats) { $counts += "$feats new feature$(if ($feats -ne 1) { 's' })" }
+  if ($fixes) { $counts += "$fixes fix$(if ($fixes -ne 1) { 'es' })" }
+  $out.Add('## Summary')
   $out.Add('')
-  $out.Add('> Merge with **Create a merge commit**, not squash: release-please reads every commit below to write the release notes, and `test` then fast-forwards to `main`.')
+  if ($next) {
+    $out.Add("Promotes ``test`` to ``main``. Merging ships **Clickly $next** with $($counts -join ' and ').")
+  } else {
+    $out.Add('Promotes `test` to `main`. Nothing here is a `feat` or `fix`, so merging doesn''t ship a release.')
+  }
+  $out.Add('')
+  $out.Add('## Changes')
   $out.Add('')
 }
 
@@ -99,6 +118,18 @@ if ($Mode -eq 'test') {
   $out.Add('Installs as **Clickly Test**, next to Clickly, with its own settings, and updates itself from the newest test pre-release.')
   $out.Add('Not approved yet: use it to try changes before they reach a stable release.')
 } else {
+  $build = if ($Sha) { " built from ``$($Sha.Substring(0, 7))``" } else { '' }
+  $releases = if ($RepoUrl) { "[Clickly Test pre-release]($RepoUrl/releases)" } else { 'Clickly Test pre-release' }
+  $out.Add('## How to test')
+  $out.Add('')
+  $out.Add("1. Install the newest $releases$build, or let an installed Clickly Test update itself.")
+  $out.Add('2. Try each change above.')
+  $out.Add('')
+  $out.Add('## Checklist')
+  $out.Add('')
+  $out.Add('- [ ] Every change was tried in Clickly Test')
+  $out.Add('- [ ] Merge with **Create a merge commit**, not squash: release-please turns each commit into a line of the release notes, and `test` then fast-forwards to `main`')
+  $out.Add('')
   $out.Add('<!-- Written by .github/workflows/promote-notes.yml from the commits on test. -->')
 }
 

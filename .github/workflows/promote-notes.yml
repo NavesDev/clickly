@@ -3,8 +3,9 @@
 # Promoting test to main is a pull request merged with a merge commit (not squash), so main keeps
 # every commit and release-please writes one changelog line per change. This workflow fills the
 # pull request in on every push to test while it's open:
-# - the body lists the commits it brings (build/release-notes.ps1), so the reviewer sees what the
-#   stable release will contain. It's rewritten on every push, so don't edit it by hand.
+# - the body follows .github/pull_request_template.md (summary with the next version, changes,
+#   how to test, checklist), from the commits it brings (build/release-notes.ps1), so the
+#   reviewer sees what the stable release will contain. It's rewritten on every push, so don't edit it by hand.
 # - the title is fixed and not a Conventional Commit. GitHub puts the title into the merge
 #   commit's message, and a "feat: ..." title would add a duplicate line to the changelog.
 name: Promotion notes
@@ -37,7 +38,9 @@ jobs:
 
       - name: Write the pull request title and body
         run: |
+          $stable = (gh release view --repo $env:GITHUB_REPOSITORY --json tagName | ConvertFrom-Json).tagName -replace '^v', ''
           ./build/release-notes.ps1 -Range "origin/main..$env:HEAD_SHA" -Mode promote `
-            -RepoUrl "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY" | Out-File body.md -Encoding utf8
+            -RepoUrl "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY" `
+            -Sha $env:HEAD_SHA -StableVersion $stable | Out-File body.md -Encoding utf8
           Get-Content body.md
           gh pr edit $env:PR --repo $env:GITHUB_REPOSITORY --title 'Promote test to main' --body-file body.md
