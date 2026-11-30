@@ -7,7 +7,6 @@
 **A modern, open-source auto clicker for Windows.**<br>
 Several clicks at once, per-game profiles, and hotkeys that get out of the way when you don't need them.
 
-[![Latest release](https://img.shields.io/github/v/release/NavesDev/clickly?label=release&color=2f6fd6)](https://github.com/NavesDev/clickly/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f6fd6)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-2f6fd6)
 ![AutoHotkey v2](https://img.shields.io/badge/AutoHotkey-v2-2f6fd6)

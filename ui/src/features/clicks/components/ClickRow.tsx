@@ -16,7 +16,7 @@ export function ClickRow({ click, selected, onSelect, onToggle }: {
   const locale = useLocale();
   const running = useIsRunning(click.id);
   const count = useClickCount(click.id);
-  const cls = [s.row, selected && s.selected, running && s.running].filter(Boolean).join(' ');
+  const cls = [s.row, selected && s.selected].filter(Boolean).join(' ');
   return (
     <div
       className={cls}

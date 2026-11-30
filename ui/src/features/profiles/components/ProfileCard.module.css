@@ -8,8 +8,7 @@
   margin-bottom: 10px;
 }
 .card { position: relative; transition: background .2s, border-color .2s; }
-/* In use: a soft green fill and an accent bar on the left, like the selected click. */
-.card.live { background: var(--bg-success); border-color: transparent; }
+/* In use: a green accent bar on the left, like the selected click. The background stays the same. */
 .card.live::before {
   content: "";
   position: absolute;
