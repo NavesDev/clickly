@@ -110,13 +110,18 @@ Invoke-Ahk2Exe (Join-Path $root 'src\Clickly.ahk') $app
 Complete-Exe $app
 
 # ── ClicklySetup.exe ─────────────────────────────────────────────────────────
-$version = if ($Version) { $Version } else { (Get-Item $app).VersionInfo.FileVersion -replace '\.0$', '' }
+# Not $version: PowerShell names ignore case, so that would be the validated -Version parameter.
+# major.minor.patch from the file version, which may be "1.1.0.0" or "1.1.0" (never cut to "1.1").
+$payloadVersion = if ($Version) { $Version } else {
+    $v = [version](Get-Item $app).VersionInfo.FileVersion
+    '{0}.{1}.{2}' -f $v.Major, $v.Minor, [math]::Max($v.Build, 0)
+}
 $setupEntries = @(Get-DistEntries (Join-Path $root 'ui\dist-setup') 'ui')
 $setupEntries += $loaderEntry
 $setupEntries += @{ Source = $app; Name = 'payload/Clickly.exe'; OnDemand = $true }
 Write-ResourceList (Join-Path $out 'setup-resources.ahk') $setupEntries 'SETUP_UI_RESOURCES' (@(
     'global SETUP_PAYLOAD_RESOURCE := "payload/Clickly.exe"',
-    "global SETUP_PAYLOAD_VERSION := `"$version`""
+    "global SETUP_PAYLOAD_VERSION := `"$payloadVersion`""
 ) + $channelLines)
 $setup = Join-Path $out "${appName}Setup.exe"
 Invoke-Ahk2Exe (Join-Path $root 'setup\ClicklySetup.ahk') $setup
