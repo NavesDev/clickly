@@ -9,13 +9,15 @@
     reviewer sees what the stable release will contain. The stable notes themselves come from
     release-please, which reads the same commits once the pull request is merged with a merge
     commit.
+  - promote-notes.yml: the title of that pull request (-Mode title), a Conventional Commit of type
+    chore so it stays out of the changelog: GitHub copies the title into the merge commit.
 
 .EXAMPLE
   ./build/release-notes.ps1 -Range 'origin/main..HEAD' -Mode test -RepoUrl https://github.com/NavesDev/clickly
 #>
 param(
   [Parameter(Mandatory)] [string] $Range,
-  [ValidateSet('test', 'promote')] [string] $Mode = 'test',
+  [ValidateSet('test', 'promote', 'title')] [string] $Mode = 'test',
   [string] $RepoUrl = '',
   [string] $Sha = '',
   [string] $StableVersion = ''
@@ -58,6 +60,22 @@ function Format-Line($c) {
   "- $text ($ref)"
 }
 
+# The version release-please will pick when this range reaches main.
+$feats = @($commits | Where-Object Type -eq 'feat').Count
+$fixes = @($commits | Where-Object Type -eq 'fix').Count
+$next = ''
+if ($StableVersion -and ($feats -or $fixes)) {
+  $v = [version]$StableVersion
+  $next = if ($commits | Where-Object Breaking) { "$($v.Major + 1).0.0" }
+    elseif ($feats) { "$($v.Major).$($v.Minor + 1).0" }
+    else { "$($v.Major).$($v.Minor).$($v.Build + 1)" }
+}
+
+if ($Mode -eq 'title') {
+  if ($next) { "chore: promote test to main for v$next" } else { 'chore: promote test to main' }
+  return
+}
+
 $out = [System.Collections.Generic.List[string]]::new()
 
 if ($Mode -eq 'test') {
@@ -68,15 +86,6 @@ if ($Mode -eq 'test') {
   $out.Add('')
 } else {
   # Same sections as .github/pull_request_template.md.
-  $feats = @($commits | Where-Object Type -eq 'feat').Count
-  $fixes = @($commits | Where-Object Type -eq 'fix').Count
-  $next = ''
-  if ($StableVersion -and ($feats -or $fixes)) {
-    $v = [version]$StableVersion
-    $next = if ($commits | Where-Object Breaking) { "$($v.Major + 1).0.0" }
-      elseif ($feats) { "$($v.Major).$($v.Minor + 1).0" }
-      else { "$($v.Major).$($v.Minor).$($v.Build + 1)" }
-  }
   $counts = @()
   if ($feats) { $counts += "$feats new feature$(if ($feats -ne 1) { 's' })" }
   if ($fixes) { $counts += "$fixes fix$(if ($fixes -ne 1) { 'es' })" }

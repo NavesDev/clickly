@@ -27,5 +27,5 @@
 
 <!--
 Base branch: `test`. A pull request into `test` can be squash-merged.
-Promoting `test` to `main` is the "Promote test to main" pull request, which writes its own description; merge it with "Create a merge commit".
+Promoting `test` to `main` is the "chore: promote test to main" pull request, which writes its own description; merge it with "Create a merge commit".
 -->

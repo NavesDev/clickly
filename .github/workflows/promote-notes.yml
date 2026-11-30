@@ -6,8 +6,9 @@
 # - the body follows .github/pull_request_template.md (summary with the next version, changes,
 #   how to test, checklist), from the commits it brings (build/release-notes.ps1), so the
 #   reviewer sees what the stable release will contain. It's rewritten on every push, so don't edit it by hand.
-# - the title is fixed and not a Conventional Commit. GitHub puts the title into the merge
-#   commit's message, and a "feat: ..." title would add a duplicate line to the changelog.
+# - the title is "chore: promote test to main for vX.Y.Z". GitHub puts the title into the merge
+#   commit's message; a chore is hidden from the changelog, where a "feat: ..." title would add a
+#   duplicate line.
 name: Promotion notes
 
 on:
@@ -42,5 +43,7 @@ jobs:
           ./build/release-notes.ps1 -Range "origin/main..$env:HEAD_SHA" -Mode promote `
             -RepoUrl "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY" `
             -Sha $env:HEAD_SHA -StableVersion $stable | Out-File body.md -Encoding utf8
+          $title = ./build/release-notes.ps1 -Range "origin/main..$env:HEAD_SHA" -Mode title -StableVersion $stable
+          Write-Host $title
           Get-Content body.md
-          gh pr edit $env:PR --repo $env:GITHUB_REPOSITORY --title 'Promote test to main' --body-file body.md
+          gh pr edit $env:PR --repo $env:GITHUB_REPOSITORY --title $title --body-file body.md
