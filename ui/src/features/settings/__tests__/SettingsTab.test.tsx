@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createSeedState } from '../../../shared/bridge';
 import { resolveLanguage } from '../../../shared/i18n';
 import { renderApp } from '../../../test/renderApp';
+import { pick } from '../../../test/pick';
 
 let app: Awaited<ReturnType<typeof renderApp>>;
 afterEach(() => app?.cleanup());
@@ -11,9 +12,9 @@ describe('SettingsTab', () => {
   it('shows the defaults from the specification', async () => {
     app = await renderApp();
     await app.user.click(screen.getByRole('tab', { name: /settings/i }));
-    expect(screen.getByRole('combobox', { name: 'Theme' })).toHaveValue('system');
-    expect(screen.getByRole('combobox', { name: 'Clicks-per-second limit' })).toHaveValue('50');
-    expect(screen.getByRole('combobox', { name: 'Send mode' })).toHaveValue('input');
+    expect(screen.getByRole('combobox', { name: 'Theme' })).toHaveTextContent('Follow Windows');
+    expect(screen.getByRole('combobox', { name: 'Clicks-per-second limit' })).toHaveTextContent('50');
+    expect(screen.getByRole('combobox', { name: 'Send mode' })).toHaveTextContent('Standard');
     expect(screen.getByRole('switch', { name: 'Start with Windows' })).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByRole('switch', { name: 'Minimize to tray' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByText('Version 1.0.0')).toBeInTheDocument();
@@ -22,16 +23,16 @@ describe('SettingsTab', () => {
   it('applies the theme to the document', async () => {
     app = await renderApp();
     await app.user.click(screen.getByRole('tab', { name: /settings/i }));
-    await app.user.selectOptions(screen.getByRole('combobox', { name: 'Theme' }), 'dark');
+    await pick(app.user, 'Theme', 'Dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
-    await app.user.selectOptions(screen.getByRole('combobox', { name: 'Theme' }), 'system');
+    await pick(app.user, 'Theme', 'Follow Windows');
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 
   it('switches the language to Portuguese', async () => {
     app = await renderApp();
     await app.user.click(screen.getByRole('tab', { name: /settings/i }));
-    await app.user.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'pt-BR');
+    await pick(app.user, 'Language', 'Português');
     expect(screen.getByRole('tab', { name: /configurações/i })).toBeInTheDocument();
     expect(screen.getByText('Iniciar com o Windows')).toBeInTheDocument();
   });

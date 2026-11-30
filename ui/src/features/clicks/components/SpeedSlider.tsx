@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useT } from '../../../shared/i18n';
-import { SectionTitle } from '../../../shared/ui';
+import { SectionTitle, Slider } from '../../../shared/ui';
 import { clampCps, intervalMs } from '../utils/format';
 
 /** Clicks per second slider plus the interval in ms. */
@@ -18,16 +18,13 @@ export function SpeedSlider({ value, onChange }: { value: number; onChange: (cps
           <span style={{ color: 'var(--text-muted)' }}>{t('clicks.perSecond')} · {intervalMs(local)} ms</span>
         </p>
       </div>
-      <input
-        type="range"
+      <Slider
         min={1}
         max={50}
-        step={1}
         value={local}
-        aria-label={t('clicks.speed')}
-        style={{ width: '100%' }}
-        onChange={(e) => {
-          const cps = clampCps(Number(e.target.value));
+        label={t('clicks.speed')}
+        onChange={(v) => {
+          const cps = clampCps(v);
           setLocal(cps);
           onChange(cps);
         }}

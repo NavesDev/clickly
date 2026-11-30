@@ -57,10 +57,12 @@ export function ClickEditor({ click, canRemove, picking }: { click: Click; canRe
       </Row>
       <ConflictWarning />
       <Row label={t('clicks.mode')}>
-        <Select aria-label={t('clicks.mode')} value={click.mode} onChange={(e) => set({ mode: e.target.value as HotkeyMode })}>
-          <option value="toggle">{t('mode.toggle')}</option>
-          <option value="hold">{t('mode.hold')}</option>
-        </Select>
+        <Select<HotkeyMode>
+          label={t('clicks.mode')}
+          value={click.mode}
+          onChange={(mode) => set({ mode })}
+          options={[{ value: 'toggle', label: t('mode.toggle') }, { value: 'hold', label: t('mode.hold') }]}
+        />
       </Row>
       <Row
         label={t('clicks.fixedPoint')}

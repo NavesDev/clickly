@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp } from '../../../test/renderApp';
+import { pick } from '../../../test/pick';
 
 let app: Awaited<ReturnType<typeof renderApp>>;
 afterEach(() => app?.cleanup());
@@ -30,7 +31,7 @@ describe('ProfilesTab', () => {
     await openTab();
     await app.user.click(screen.getByRole('button', { name: 'Link open game' }));
     expect(screen.getByRole('status')).toHaveTextContent(/Open the game/);
-    await app.user.selectOptions(screen.getByRole('combobox', { name: 'Simulate focused window' }), 'newgame.exe');
+    await pick(app.user, 'Simulate focused window', 'newgame.exe');
     await app.user.click(screen.getByRole('button', { name: 'Link open game' }));
     expect(screen.getByRole('status')).toHaveTextContent('newgame linked');
     expect(screen.getByText('newgame.exe', { selector: 'span' })).toBeInTheDocument();
@@ -48,7 +49,7 @@ describe('ProfilesTab', () => {
     app = await renderApp();
     await openTab();
     await app.user.click(screen.getByRole('switch', { name: "Switch to the game's profile while it's focused" }));
-    await app.user.selectOptions(screen.getByRole('combobox', { name: 'Simulate focused window' }), 'javaw.exe');
+    await pick(app.user, 'Simulate focused window', 'Minecraft');
     expect(screen.getByTestId('side-profile')).toHaveTextContent('General');
   });
 });

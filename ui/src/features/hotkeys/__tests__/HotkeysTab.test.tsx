@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp } from '../../../test/renderApp';
+import { pick } from '../../../test/pick';
 
 let app: Awaited<ReturnType<typeof renderApp>>;
 afterEach(() => app?.cleanup());
@@ -35,7 +36,7 @@ describe('HotkeysTab', () => {
   it('rejects a hotkey already used in the same profile', async () => {
     app = await renderApp();
     await app.user.click(screen.getByRole('tab', { name: /hotkeys/i }));
-    await app.user.selectOptions(screen.getByRole('combobox', { name: 'Profile' }), 'p_minecraft');
+    await pick(app.user, 'Profile', 'Minecraft');
     const attack = screen.getByRole('button', { name: /record a new hotkey for attack/i });
     await app.user.click(attack);
     await press('F7');
@@ -46,7 +47,7 @@ describe('HotkeysTab', () => {
   it('lists the hotkeys of the chosen profile', async () => {
     app = await renderApp();
     await app.user.click(screen.getByRole('tab', { name: /hotkeys/i }));
-    await app.user.selectOptions(screen.getByRole('combobox', { name: 'Profile' }), 'p_roblox');
+    await pick(app.user, 'Profile', 'Roblox');
     const panel = screen.getByRole('tabpanel');
     expect(within(panel).getByText('Fish')).toBeInTheDocument();
     expect(within(panel).getByText('Collect')).toBeInTheDocument();
