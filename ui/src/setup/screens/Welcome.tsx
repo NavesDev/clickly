@@ -10,7 +10,7 @@ export function Welcome() {
     <>
       <div className={s.hero}>
         <Logo />
-        <h1 className={s.h1}>Clickly</h1>
+        <h1 className={s.h1}>{info!.channel === 'test' ? 'Clickly Test' : 'Clickly'}</h1>
         <Chip tone="accent">{t('setup.versionSize', { version: info!.version })}</Chip>
         <p className={s.sub}>{t('setup.tagline')}</p>
       </div>

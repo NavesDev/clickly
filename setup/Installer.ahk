@@ -1,12 +1,13 @@
 ; Installer: installs, updates, repairs, and uninstalls Clickly for the current user (architecture D11).
 ; No admin rights: files under %LOCALAPPDATA%, shortcuts in the user's Start menu, registry under HKCU.
 ; Every location comes from the constructor, so tests run it against a temporary folder and registry key.
+; Names and default locations come from the channel, so Clickly and Clickly Test install side by side (D12).
 #Requires AutoHotkey v2.0
 
 class Installer {
-    static APP_EXE := "Clickly.exe"
-    static SETUP_EXE := "ClicklySetup.exe"
-    static LINK := "Clickly.lnk"
+    static APP_EXE => Channel.AppExe
+    static SETUP_EXE => Channel.SetupExe
+    static LINK => Channel.Link
     static PUBLISHER := "Clickly"
     static URL := "https://github.com/NavesDev/clickly"
     static STEPS := ["webview2", "files", "shortcuts", "register"]
@@ -15,13 +16,13 @@ class Installer {
     ; hooks (optional): closeApp(), isAppRunning(), webview2Ready(), applyStartup(appExe, enabled), pause().
     __New(paths := {}, hooks := {}) {
         lad := EnvGet("LOCALAPPDATA")
-        this.regKey := Installer.Opt(paths, "regKey", "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Clickly")
-        this.defaultFolder := Installer.Opt(paths, "defaultFolder", lad "\Programs\Clickly")
+        this.regKey := Installer.Opt(paths, "regKey", Channel.RegKey)
+        this.defaultFolder := Installer.Opt(paths, "defaultFolder", lad "\Programs\" Channel.AppName)
         this.startMenuDir := Installer.Opt(paths, "startMenuDir", A_Programs)
         this.desktopDir := Installer.Opt(paths, "desktopDir", A_Desktop)
         this.startupDir := Installer.Opt(paths, "startupDir", A_Startup)
-        this.dataDir := Installer.Opt(paths, "dataDir", A_AppData "\Clickly")
-        this.cacheDir := Installer.Opt(paths, "cacheDir", lad "\Clickly")
+        this.dataDir := Installer.Opt(paths, "dataDir", Channel.DataDir)
+        this.cacheDir := Installer.Opt(paths, "cacheDir", Channel.CacheDir)
         this.closeApp := Installer.Opt(hooks, "closeApp", () => Installer.CloseRunningApp())
         this.isAppRunning := Installer.Opt(hooks, "isAppRunning", () => ProcessExist(Installer.APP_EXE) != 0)
         this.webview2Ready := Installer.Opt(hooks, "webview2Ready", () => WebView2Check.IsInstalled())
@@ -92,7 +93,7 @@ class Installer {
         }
     }
 
-    ; Removes everything Clickly put on this PC. keepSettings keeps %APPDATA%\Clickly (profiles and settings).
+    ; Removes everything this channel put on this PC. keepSettings keeps its data folder (profiles and settings).
     ; Never deletes a folder recursively except Clickly's own cache and data folders.
     Uninstall(keepSettings, progress := "") {
         installed := this.Detect()
@@ -151,7 +152,7 @@ class Installer {
         }
         existed := FileExist(link) != ""
         DirCreate(dir)
-        FileCreateShortcut(target, link, workDir, "", "Clickly auto clicker", target)
+        FileCreateShortcut(target, link, workDir, "", Channel.AppName " auto clicker", target)
         if !existed
             undo.Push(ObjBindMethod(Installer, "DeleteIfExists", link))
     }
@@ -163,7 +164,7 @@ class Installer {
             undo.Push(() => RegDeleteKey(this.regKey))
         uninstaller := setupExe = "" ? '"' A_AhkPath '" "' A_ScriptFullPath '"' : '"' folder "\" Installer.SETUP_EXE '"'
         k := this.regKey
-        RegWrite("Clickly", "REG_SZ", k, "DisplayName")
+        RegWrite(Channel.AppName, "REG_SZ", k, "DisplayName")
         RegWrite(version, "REG_SZ", k, "DisplayVersion")
         RegWrite(Installer.PUBLISHER, "REG_SZ", k, "Publisher")
         RegWrite(folder, "REG_SZ", k, "InstallLocation")

@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { createSeedState } from '../../../shared/bridge';
 import { resolveLanguage } from '../../../shared/i18n';
 import { renderApp } from '../../../test/renderApp';
 
@@ -41,6 +42,35 @@ describe('SettingsTab', () => {
     const sw = screen.getByRole('switch', { name: 'Start disabled' });
     await app.user.click(sw);
     expect(sw).toHaveAttribute('aria-checked', 'true');
+  });
+});
+
+describe('Updates', () => {
+  it('checks for updates and says when it is up to date', async () => {
+    app = await renderApp();
+    await app.user.click(screen.getByRole('tab', { name: /settings/i }));
+    expect(screen.queryByText('Test')).not.toBeInTheDocument();
+    await app.user.click(screen.getByRole('button', { name: 'Check for updates' }));
+    expect(await screen.findByText('You have the latest version')).toBeInTheDocument();
+  });
+
+  it('offers the newer version and installs it', async () => {
+    app = await renderApp({ latestVersion: '1.1.0' });
+    await app.user.click(screen.getByRole('tab', { name: /settings/i }));
+    await app.user.click(screen.getByRole('button', { name: 'Check for updates' }));
+    expect(await screen.findByText('Version 1.1.0 is available')).toBeInTheDocument();
+    await app.user.click(screen.getByRole('button', { name: 'Update' }));
+    expect(await screen.findByText(/Installing/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Check for updates' })).toBeDisabled();
+  });
+
+  it('marks the test channel', async () => {
+    const initial = { ...createSeedState(), version: '1.0.3-test.12', channel: 'test' as const };
+    app = await renderApp({ initial });
+    expect(screen.getByRole('banner')).toHaveTextContent('Clickly Test');
+    await app.user.click(screen.getByRole('tab', { name: /settings/i }));
+    expect(screen.getByText('Version 1.0.3-test.12')).toBeInTheDocument();
+    expect(screen.getByText(/Test build: changes not tested yet/)).toBeInTheDocument();
   });
 });
 

@@ -6,9 +6,11 @@ import type { WindowAction } from '../shared/types';
 export function useWindow() {
   const pinned = useAppState((s) => s.runtime.pinned);
   const version = useAppState((s) => s.version);
+  const channel = useAppState((s) => s.channel);
   return {
     pinned,
     version,
+    channel,
     isMock: bridge.isMock,
     action: (action: WindowAction) => bridge.send({ type: 'window', action }),
     drag: () => bridge.send({ type: 'dragWindow' }),

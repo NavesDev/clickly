@@ -12,7 +12,8 @@ export function TitleBar() {
     <header className={s.titleBar} onMouseDown={(e) => { if (e.button === 0 && e.target === e.currentTarget) w.drag(); }}>
       <div className={s.brand} onMouseDown={(e) => { if (e.button === 0) w.drag(); }}>
         <Icon name="pointer" style={{ fontSize: 17, color: 'var(--text-accent)' }} />
-        Clickly <span className={s.version}>{t('app.version', { version: w.version.replace(/\.0$/, '') })}</span>
+        Clickly{w.channel === 'test' && ` ${t('channel.test')}`}{' '}
+        <span className={s.version}>{t('app.version', { version: w.version.replace(/\.0$/, '') })}</span>
       </div>
       <div className={s.controls}>
         <MasterSwitch />

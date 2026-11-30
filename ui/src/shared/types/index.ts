@@ -6,6 +6,8 @@ export type HotkeyMode = 'toggle' | 'hold';
 export type Theme = 'system' | 'light' | 'dark';
 export type Language = 'system' | 'en' | 'pt-BR';
 export type SendMode = 'input' | 'event';
+/** Release line (architecture D12): stable from main, test from the test branch. */
+export type Channel = 'stable' | 'test';
 
 export interface Point {
   x: number;
@@ -84,7 +86,19 @@ export interface Notice {
   detail?: string;
 }
 
+export type UpdateStatus = 'idle' | 'checking' | 'upToDate' | 'available' | 'downloading' | 'installing' | 'error';
+
+/** The updater's progress (architecture D12). It checks on startup and when asked. */
+export interface UpdateInfo {
+  status: UpdateStatus;
+  /** Newest version found for this channel. */
+  latest: string | null;
+  /** Why the last check or update failed, in English, for the tooltip. */
+  error: string | null;
+}
+
 export interface Runtime {
+  update: UpdateInfo;
   /** Profile chosen by rule R1, or null when none is active. */
   activeProfileId: string | null;
   /** Game profile linked to the focused window, even if it is disabled. */
@@ -109,6 +123,7 @@ export interface Stats {
 
 export interface AppState {
   version: string;
+  channel: Channel;
   master: Master;
   settings: Settings;
   globalHotkeys: GlobalHotkeys;
@@ -142,6 +157,8 @@ export type Command =
   | { type: 'cancelRecord' }
   | { type: 'pickPoint'; clickId: string }
   | { type: 'setSetting'; key: SettingKey; value: string | number | boolean }
+  | { type: 'checkUpdate' }
+  | { type: 'installUpdate' }
   | { type: 'window'; action: WindowAction }
   | { type: 'dragWindow' }
   /** Only understood by the mock core, to try profile switching in a browser. */

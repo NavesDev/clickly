@@ -229,8 +229,13 @@ class State {
     static SHELL_EXES := ["explorer.exe", "ShellExperienceHost.exe", "StartMenuExperienceHost.exe",
         "SearchHost.exe", "SearchApp.exe", "LockApp.exe", "TextInputHost.exe"]
 
-    __New(config, version := "1.0.0") {
+    static UPDATE_STATUSES := ["idle", "checking", "upToDate", "available", "downloading", "installing", "error"]
+
+    __New(config, version := "1.0.0", channel := "stable") {
         this.version := version
+        this.channel := channel
+        ; Set by Updater (D12). latest: newest version found; error: why the last step failed.
+        this.update := { status: "idle", latest: "", error: "" }
         this.master := config.master
         this.settings := config.settings
         this.globalHotkeys := config.globalHotkeys
@@ -612,6 +617,15 @@ class State {
         return false
     }
 
+    ; ── Updates (D12) ──────────────────────────────────────────────────────
+
+    SetUpdate(status, latest := "", error := "") {
+        if !Model.Has(State.UPDATE_STATUSES, status)
+            return
+        this.update := { status: status, latest: latest, error: error }
+        this.Changed()
+    }
+
     ; ── Fixed point ────────────────────────────────────────────────────────
 
     BeginPick(clickId) {
@@ -700,11 +714,14 @@ class State {
         return Map(
             "type", "state",
             "version", this.version,
+            "channel", this.channel,
             "master", this.MasterJson(),
             "settings", this.SettingsJson(),
             "globalHotkeys", this.GlobalHotkeysJson(),
             "profiles", this.ProfilesJson(true),
             "runtime", Map(
+                "update", Map("status", this.update.status, "latest", State.N(this.update.latest),
+                    "error", State.N(this.update.error)),
                 "activeProfileId", State.N(this.activeId),
                 "focusedGameProfileId", State.N((g := this.FocusedGameProfile()) = "" ? "" : g.id),
                 "editing", Map("profileId", this.editing.profileId, "clickId", State.N(this.editing.clickId)),

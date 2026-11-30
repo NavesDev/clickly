@@ -1,4 +1,4 @@
-import { AppearanceSection, SafetySection, SystemSection } from './components/Sections';
+import { AppearanceSection, SafetySection, SystemSection, UpdatesSection } from './components/Sections';
 
 export function SettingsTab() {
   return (
@@ -6,6 +6,7 @@ export function SettingsTab() {
       <AppearanceSection />
       <SafetySection />
       <SystemSection />
+      <UpdatesSection />
     </div>
   );
 }

@@ -6,6 +6,8 @@
 #Include ..\src\core\State.ahk
 #Include ..\src\core\ClickEngine.ahk
 #Include ..\src\core\Config.ahk
+#Include ..\src\core\Updater.ahk
+#Include ..\src\common\Channel.ahk
 #Include ..\src\common\WebView2Check.ahk
 #Include ..\setup\Installer.ahk
 
@@ -233,6 +235,67 @@ Test("change events are batched", () => (
     s := MakeState(), calls := [], s.Subscribe((i) => calls.Push(i)),
     s.SetSetting("sounds", false), s.AddClick("general"), s.Flush(),
     Eq(calls.Length, 1), Eq(calls[1].persist, true), Eq(calls[1].rebind, true), IsTrue(calls[1].settings.Has("sounds"))
+))
+
+; ── Channels and updates (D12) ───────────────────────────────────────────────
+
+Test("channel names keep stable and test apart", () => (
+    Eq(Channel.Id, "stable", "source runs are stable"), Eq(Channel.AppName, "Clickly"), Eq(Channel.AppExe, "Clickly.exe"),
+    IsTrue(InStr(Channel.DataDir, "\Clickly") && !InStr(Channel.DataDir, "Test"), "stable data dir"),
+    Channel.override := "test",
+    Eq(Channel.AppName, "Clickly Test"), Eq(Channel.AppExe, "ClicklyTest.exe"), Eq(Channel.SetupExe, "ClicklyTestSetup.exe"),
+    Eq(Channel.Link, "Clickly Test.lnk"), Eq(Channel.OtherAppExe, "Clickly.exe"),
+    IsTrue(InStr(Channel.DataDir, "\Clickly Test"), "test data dir"), IsTrue(InStr(Config.DefaultPath(), "\Clickly Test\config.json"), "test config"),
+    IsTrue(InStr(Channel.RegKey, "\Uninstall\Clickly Test"), "test registry key"),
+    Channel.override := ""
+))
+Test("versions compare like semver", () => (
+    Eq(Updater.CompareVersions("1.0.4", "1.0.3"), 1), Eq(Updater.CompareVersions("v1.0.3", "1.0.3"), 0),
+    Eq(Updater.CompareVersions("1.0.10", "1.0.9"), 1), Eq(Updater.CompareVersions("2.0.0", "10.0.0"), -1),
+    Eq(Updater.CompareVersions("1.0.3-test.10", "1.0.3-test.9"), 1, "run numbers are numeric"),
+    Eq(Updater.CompareVersions("1.0.3", "1.0.3-test.10"), 1, "a release beats its pre-releases"),
+    Eq(Updater.CompareVersions("1.1.0-test.1", "1.0.3-test.40"), 1, "a newer base wins")
+))
+
+; Releases as GitHub's API returns them, parsed by JSON.parse.
+FakeReleases() => JSON.parse('
+(
+[
+  {"tag_name":"v1.0.3-test.14","draft":false,"prerelease":true,"html_url":"https://x/14","assets":[]},
+  {"tag_name":"v1.0.3-test.13","draft":false,"prerelease":true,"html_url":"https://x/13","assets":[
+    {"name":"ClicklyTestSetup.exe","browser_download_url":"https://x/13/setup"},
+    {"name":"ClicklyTestSetup.exe.sha256","browser_download_url":"https://x/13/sha"}]},
+  {"tag_name":"v1.0.3-test.12","draft":false,"prerelease":true,"html_url":"https://x/12","assets":[
+    {"name":"ClicklyTestSetup.exe","browser_download_url":"https://x/12/setup"},
+    {"name":"ClicklyTestSetup.exe.sha256","browser_download_url":"https://x/12/sha"}]},
+  {"tag_name":"v1.1.0","draft":false,"prerelease":false,"html_url":"https://x/110","assets":[
+    {"name":"ClicklySetup.exe","browser_download_url":"https://x/110/setup"},
+    {"name":"ClicklySetup.exe.sha256","browser_download_url":"https://x/110/sha"}]}
+]
+)')
+
+Test("test channel picks the newest complete test pre-release", () => (
+    r := Updater.PickRelease(FakeReleases(), "test", "1.0.3-test.11", "ClicklyTestSetup.exe"),
+    Eq(r.version, "1.0.3-test.13", "skips test.14, still without files"), Eq(r.setupUrl, "https://x/13/setup"), Eq(r.shaUrl, "https://x/13/sha"),
+    Eq(Updater.PickRelease(FakeReleases(), "test", "1.0.3-test.13", "ClicklyTestSetup.exe"), "", "already newest")
+))
+Test("stable channel ignores test pre-releases", () => (
+    r := Updater.PickRelease(FakeReleases(), "stable", "1.0.3", "ClicklySetup.exe"), Eq(r.version, "1.1.0"),
+    Eq(Updater.PickRelease(FakeReleases(), "stable", "1.1.0", "ClicklySetup.exe"), "")
+))
+Test("checksum file and SHA-256", () => (
+    Eq(Updater.ParseSha("BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD  ClicklySetup.exe`n"),
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"),
+    path := A_Temp "\clickly-sha-" A_TickCount ".txt", FileAppend("abc", path, "CP0"),
+    Eq(Updater.Sha256(path), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "sha256('abc')"),
+    FileDelete(path)
+))
+Test("snapshot carries the channel and the update status", () => (
+    s := State(Model.NormalizeConfig(Map()), "1.0.3-test.12", "test"), s.SetUpdate("available", "1.0.3-test.13"),
+    s.SetUpdate("bogus"),
+    m := JSON.parse(JSON.stringify(s.Snapshot(), 0)),
+    Eq(m["channel"], "test"), Eq(m["version"], "1.0.3-test.12"),
+    Eq(m["runtime"]["update"]["status"], "available"), Eq(m["runtime"]["update"]["latest"], "1.0.3-test.13")
 ))
 
 #Include InstallerTest.ahk

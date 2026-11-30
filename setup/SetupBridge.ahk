@@ -72,6 +72,7 @@ class SetupBridge {
         this.Post(Map(
             "type", "state",
             "version", this.ctx.version,
+            "channel", Channel.Id,
             "mode", this.ctx.mode,
             "installed", installed ? Map("version", installed.version, "folder", installed.folder) : JSON.null,
             "appRunning", this.installer.isAppRunning.Call() ? JSON.true : JSON.false,
@@ -84,12 +85,13 @@ class SetupBridge {
     Browse(current) {
         this.window.gui.Opt("+OwnDialogs")
         start := DirExist(current) ? current : EnvGet("LOCALAPPDATA") "\Programs"
-        dir := DirSelect("*" start, 3, "Choose where to install Clickly")
+        name := Channel.AppName
+        dir := DirSelect("*" start, 3, "Choose where to install " name)
         if dir = ""
             return
-        ; A new folder named Clickly inside the chosen one, unless the user already picked it.
-        if !RegExMatch(dir, "i)\\Clickly$")
-            dir := RTrim(dir, "\") "\Clickly"
+        ; A new folder named after the app inside the chosen one, unless the user already picked it.
+        if !(SubStr(dir, -(StrLen(name) + 1)) = "\" name)
+            dir := RTrim(dir, "\") "\" name
         this.Post(Map("type", "folder", "path", dir))
     }
 

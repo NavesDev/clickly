@@ -1,8 +1,9 @@
 import { useT } from '../../../shared/i18n';
-import type { Language, SendMode, Theme } from '../../../shared/types';
-import { Row, SectionTitle, Select, Switch } from '../../../shared/ui';
+import type { Language, SendMode, Theme, UpdateInfo } from '../../../shared/types';
+import { Button, Chip, Row, SectionTitle, Select, Switch } from '../../../shared/ui';
 import { useSettings } from '../hooks/useSettings';
 import { useSettingCommands } from '../hooks/useSettingCommands';
+import { useUpdate, useUpdateCommands } from '../hooks/useUpdate';
 
 export function AppearanceSection() {
   const t = useT();
@@ -75,7 +76,46 @@ export function SystemSection() {
       <Row label={t('settings.minimizeToTray')} hint={t('settings.minimizeToTrayHint')}>
         <Switch checked={st.minimizeToTray} onChange={(v) => set('minimizeToTray', v)} label={t('settings.minimizeToTray')} />
       </Row>
-      <Row label={t('settings.version', { version: st.version })} hint={t('settings.versionHint')} />
+    </section>
+  );
+}
+
+const BUSY: UpdateInfo['status'][] = ['checking', 'downloading', 'installing'];
+
+/** Version and updates. Clickly checks on startup; this is the manual check (architecture D12). */
+export function UpdatesSection() {
+  const t = useT();
+  const { version, channel, update } = useUpdate();
+  const { check, install } = useUpdateCommands();
+  const hint = {
+    idle: t('settings.versionHint'),
+    checking: t('settings.update.checking'),
+    upToDate: t('settings.update.upToDate'),
+    available: t('settings.update.available', { version: update.latest ?? '' }),
+    downloading: t('settings.update.downloading', { version: update.latest ?? '' }),
+    installing: t('settings.update.installing'),
+    error: t('settings.update.error'),
+  }[update.status];
+  return (
+    <section>
+      <SectionTitle style={{ marginTop: 28 }}>{t('settings.updates')}</SectionTitle>
+      <Row
+        flush
+        label={
+          <>
+            {t('settings.version', { version })}
+            {channel === 'test' && <> <Chip small tone="accent">{t('channel.test')}</Chip></>}
+          </>
+        }
+        hint={<span aria-live="polite" title={update.error ?? undefined}>{hint}</span>}
+      >
+        {update.status === 'available' ? (
+          <Button icon="download" onClick={install}>{t('settings.update.install')}</Button>
+        ) : (
+          <Button icon="refresh" disabled={BUSY.includes(update.status)} onClick={check}>{t('settings.update.check')}</Button>
+        )}
+      </Row>
+      {channel === 'test' && <Row label={t('channel.testHint')} />}
     </section>
   );
 }

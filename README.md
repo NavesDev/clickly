@@ -39,7 +39,13 @@ A modern, open-source auto clicker for Windows, built with [AutoHotkey v2](https
 ## Download
 Get `ClicklySetup.exe` from the [latest release](https://github.com/NavesDev/clickly/releases/latest).
 Each release also has `ClicklySetup.exe.sha256` to check the download. What changed is in the
-[changelog](CHANGELOG.md).
+[changelog](CHANGELOG.md). Clickly checks for updates when it starts, and from **Settings → Updates**.
+
+### Test builds
+Every push to the `test` branch publishes **Clickly Test** as a
+[pre-release](https://github.com/NavesDev/clickly/releases) (`ClicklyTestSetup.exe`). It installs next
+to Clickly with its own settings, and updates from the newest test pre-release. These builds aren't
+tested yet: use them to try changes before they reach a stable release. Only one of the two runs at a time.
 
 ## Requirements
 - Windows 10 or 11
