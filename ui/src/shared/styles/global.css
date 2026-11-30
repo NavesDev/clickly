@@ -23,4 +23,16 @@ p { margin: 0; }
 input[type="text"], input[type="number"] { user-select: text; }
 /* Icons in rows and buttons are decorative. */
 .ti { line-height: 1; }
+/* Scrollbars: thin rounded thumb on a clear track, darker on hover. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  min-height: 40px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
 .sectionTitle { font-size: 12px; color: var(--text-muted); margin: 0 0 12px; }
