@@ -13,7 +13,8 @@ class WebViewWindow {
     ;   uiFolder, page           folder with the built UI and the page to open in it (default index.html)
     ;   devUrl                   full URL of a Vite dev server page; used instead of uiFolder
     ;   dataDir                  WebView2 user data folder
-;   loaderDll                path of WebView2Loader.dll (see WebViewWindow.LoaderDll)
+    ;   folders                  more virtual hosts, [{ host, dir }], e.g. the game icons
+;   loaderDll               path of WebView2Loader.dll (see WebViewWindow.LoaderDll)
     __New(options) {
         o := options
         this.OnMessage := ""              ; fn(text), set by a bridge; text is the message as JSON
@@ -65,6 +66,9 @@ class WebViewWindow {
         settings.AreBrowserAcceleratorKeysEnabled := dev || !A_IsCompiled
 
         this.msgToken := this.wv.add_WebMessageReceived(ObjBindMethod(this, "OnWebMessage"))
+        ; Extra local folders the page may load files from, as { host, dir } (also with devUrl).
+        for m in WebViewWindow.Opt(o, "folders", [])
+            this.wv.SetVirtualHostNameToFolderMapping(m.host, m.dir, WebView2.HOST_RESOURCE_ACCESS_KIND.ALLOW)
         if dev {
             this.wv.Navigate(devUrl)
         } else {

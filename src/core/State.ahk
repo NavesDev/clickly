@@ -244,6 +244,8 @@ class State {
             this.master.enabled := false          ; rule R5: "Start disabled"
         this.focusedExe := ""
         this.lastGameExe := ""                    ; last focused window that isn't Clickly or the shell
+        this.lastGamePath := ""                   ; and its executable's full path (for its icon)
+        this.icons := ""                          ; GameIcons, attached by the app
         this.activeId := ""
         this.editing := { profileId: "general", clickId: "" }
         this.recording := ""
@@ -261,9 +263,20 @@ class State {
     }
 
     ; Services are attached after construction because they need the state themselves.
-    Attach(engine, hotkeys := "") {
+    Attach(engine, hotkeys := "", icons := "") {
         this.engine := engine
         this.hotkeys := hotkeys
+        this.icons := icons
+    }
+
+    ; Saves the icon of a game profile's executable the first time it is seen (GameIcons).
+    CaptureIcon(exe, path) {
+        if this.icons = "" || exe = "" || path = ""
+            return false
+        for p in this.profiles
+            if !p.builtin && p.exe = exe
+                return this.icons.Capture(exe, path)
+        return false
     }
 
     ; ── Change events ──────────────────────────────────────────────────────
@@ -502,6 +515,7 @@ class State {
         p := { id: this.NewId("p_"), name: name, builtin: false, enabled: true, exe: exe,
             clicks: [Model.DefaultClick(this.NewId("c"), "Click", "F6")] }
         this.profiles.Push(p)
+        this.CaptureIcon(exe, this.lastGamePath)
         this.SetNotice("gameLinked", name)
         this.SetEditing(p.id, "")
         this.Recompute()
@@ -675,11 +689,13 @@ class State {
 
     ; ── Focus (D5) ─────────────────────────────────────────────────────────
 
-    SetFocusedExe(exe, own := false) {
+    ; path: the executable's full path, used once per game to save its icon.
+    SetFocusedExe(exe, own := false, path := "") {
         if !own && exe != "" && !Model.Has(State.SHELL_EXES, exe)
-            this.lastGameExe := exe
+            this.lastGameExe := exe, this.lastGamePath := path
+        newIcon := !own && this.CaptureIcon(exe, path)
         if exe = this.focusedExe
-            return
+            return newIcon ? this.Changed() : ""
         this.focusedExe := exe
         this.Recompute()
         this.Changed()
@@ -794,8 +810,11 @@ class State {
                     "mode", c.mode, "jitter", State.B(c.jitter), "hold", State.B(c.hold),
                     "fixedPoint", c.fixedPoint = "" ? JSON.null : Map("x", c.fixedPoint.x, "y", c.fixedPoint.y),
                     "stopAfter", State.N(c.stopAfter)))
-            list.Push(Map("id", p.id, "name", p.name, "builtin", State.B(p.builtin), "enabled", State.B(p.enabled),
-                "exe", State.N(p.exe), "clicks", clicks))
+            m := Map("id", p.id, "name", p.name, "builtin", State.B(p.builtin), "enabled", State.B(p.enabled),
+                "exe", State.N(p.exe), "clicks", clicks)
+            if forUi
+                m["icon"] := State.N(this.icons != "" ? this.icons.Url(p.exe) : "")
+            list.Push(m)
         }
         return list
     }

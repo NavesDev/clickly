@@ -8,6 +8,7 @@
 #Include ..\src\core\Config.ahk
 #Include ..\src\core\Updater.ahk
 #Include ..\src\core\Sounds.ahk
+#Include ..\src\core\GameIcons.ahk
 #Include ..\src\common\Channel.ahk
 #Include ..\src\common\WebView2Check.ahk
 #Include ..\setup\Installer.ahk
@@ -147,6 +148,18 @@ Test("engine: double click and hold button", () => (
     s.UpdateClick("c1", Map("hold", true)), s.StartClick("c1"), Eq(e.log[1], "c1:Down"),
     e.Tick(), Eq(e.total, 0, "hold doesn't click"),
     s.StopClick("c1"), Eq(e.log[2], "c1:Up", "always released")
+))
+Test("game icons: saved once from the focused game's .exe and sent with its profile", () => (
+    dir := A_Temp "\clickly-icons-" A_TickCount, icons := GameIcons(dir),
+    s := MakeState(), s.Attach(s.engine, "", icons),
+    Eq(s.Snapshot()["profiles"][2]["icon"], JSON.null, "none yet"),
+    s.SetFocusedExe("javaw.exe", false, A_WinDir "\explorer.exe"),
+    Eq(s.Snapshot()["profiles"][2]["icon"], "https://game-icons.clickly/javaw.exe.png"),
+    IsTrue(FileExist(dir "\javaw.exe.png"), "png written"),
+    s.SetFocusedExe("notepad.exe", false, A_WinDir "\System32\notepad.exe"),
+    IsTrue(!FileExist(dir "\notepad.exe.png"), "only linked games"),
+    Eq(GameIcons(dir).Url("JAVAW.EXE"), "https://game-icons.clickly/javaw.exe.png", "found again after a restart"),
+    DirDelete(dir, true)
 ))
 Test("no click is opened in the editor until one is chosen", () => (
     s := MakeState(), Eq(s.editing.clickId, "", "none on start"),

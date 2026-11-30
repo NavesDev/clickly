@@ -24,13 +24,14 @@ class FocusWatcher {
     Report(hwnd) {
         if !hwnd
             return
-        exe := "", pid := 0
+        exe := "", pid := 0, path := ""
         try {
             exe := WinGetProcessName("ahk_id " hwnd)
             pid := WinGetPID("ahk_id " hwnd)
         } catch
             return                                ; the window closed meanwhile
-        this.state.SetFocusedExe(exe, pid = this.ownPid)
+        try path := WinGetProcessPath("ahk_id " hwnd)   ; may fail for elevated processes
+        this.state.SetFocusedExe(exe, pid = this.ownPid, path)
     }
 
     Dispose() {

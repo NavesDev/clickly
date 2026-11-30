@@ -29,6 +29,7 @@ ProcessSetPriority("AboveNormal")
 #Include core\Config.ahk
 #Include core\Updater.ahk
 #Include core\Sounds.ahk
+#Include core\GameIcons.ahk
 #Include common\Channel.ahk
 #Include common\WebView2Check.ahk
 #Include common\WebViewWindow.ahk
@@ -65,10 +66,11 @@ Main() {
     Sounds.Load(files.sounds)
     engine := ClickEngine(appState)
     hotkeys := HotkeyManager(appState)
-    appState.Attach(engine, hotkeys)
+    appIcons := GameIcons(Channel.CacheDir "\game-icons")
+    appState.Attach(engine, hotkeys, appIcons)
     saver := ConfigSaver(Config.DefaultPath(), appState)
     focus := FocusWatcher(appState)
-    window := MainWindow(files.ui, args.Has("--dev") ? "http://localhost:5173" : "", files.loader)
+    window := MainWindow(files.ui, args.Has("--dev") ? "http://localhost:5173" : "", files.loader, appIcons.dir)
     appUpdater := Updater(appState, Channel.Id)
     appBridge := Bridge(appState, window, appUpdater)
     appTray := Tray(appState, window, files.iconOn, files.iconOff)
