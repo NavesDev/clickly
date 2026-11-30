@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/NavesDev/clickly/compare/v1.0.3...v1.1.0) (2026-11-30)
+
+
+### Novidades
+
+* add the test channel and an in-app updater ([6d5f729](https://github.com/NavesDev/clickly/commit/6d5f7298e9ce43947e82ae7d93e9e87dc57a7849))
+* add the test channel and an in-app updater ([347c1d2](https://github.com/NavesDev/clickly/commit/347c1d240b7c57d304261b459fb04f6d54ec7f9b))
+
+
+### Correções
+
+* record mouse side and middle buttons as hotkeys ([8ec5aed](https://github.com/NavesDev/clickly/commit/8ec5aed92cad66dcbe267161e3a902efb2130039))
+
 ## [1.0.3](https://github.com/NavesDev/clickly/compare/v1.0.2...v1.0.3) (2026-11-29)
 
 
