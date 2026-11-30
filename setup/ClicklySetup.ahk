@@ -141,8 +141,11 @@ PayloadVersion(args) {
     try {
         if A_IsCompiled
             return SETUP_PAYLOAD_VERSION
-        v := FileGetVersion(PayloadPath(args, ""))
-        return RegExReplace(v, "\.0$")
+        ; Keep major.minor.patch: "1.1.0.0" and "1.1.0" are both 1.1.0, never 1.1.
+        p := StrSplit(FileGetVersion(PayloadPath(args, "")), ".")
+        while p.Length < 3
+            p.Push("0")
+        return p[1] "." p[2] "." p[3]
     }
     return "1.0.0"
 }
