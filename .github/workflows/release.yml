@@ -3,14 +3,18 @@
 # 1. Every push to main runs release-please. It reads the Conventional Commits since the last
 #    release and opens a "chore: release x.y.z" pull request with the next version and the
 #    CHANGELOG.md entry (only when there is a feat or fix to release).
-# 2. This workflow merges that pull request right away, so every push to main with a feat or fix
+# 2. This workflow merges that pull request right away, with a merge commit (main allows only
+#    merge commits), so every push to main with a feat or fix
 #    becomes a release (architecture D12: changes are tried on the test channel first). To ship
-#    several changes as one release, gather them on the test branch and merge them in one go.
+#    several changes as one release, gather them on the test branch and merge them in one go,
+#    with a merge commit (promote-notes.yml), so release-please sees every commit.
 # 3. release-please runs again in the same job, sees the merged pull request, and tags the commit
 #    and publishes the GitHub Release. It has to run here: a merge made with the workflow's
 #    GITHUB_TOKEN doesn't trigger another workflow run.
 # 4. The build job then compiles Clickly.exe and ClicklySetup.exe on Windows and attaches the
-#    installer (plus its SHA-256) to that release, so it can be downloaded from the Releases page.
+#    installer (plus its SHA-256) to that release, so it can be downloaded from the Releases page,
+#    and adds a download section to the release notes.
+# 5. The sync-test job brings the test branch up to date with main (the release commit).
 #
 # To rebuild the files of an existing release, run this workflow by hand with its tag.
 name: Release
@@ -79,7 +83,7 @@ jobs:
           fi
           for n in $numbers; do
             echo "Merging release pull request #$n"
-            gh pr merge "$n" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+            gh pr merge "$n" --repo "$GITHUB_REPOSITORY" --merge --delete-branch
           done
           sleep 5   # let the API report the pull request as merged
           echo "merged=true" >> "$GITHUB_OUTPUT"
@@ -90,6 +94,35 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  # After a release, main has the release-please commit (version files, CHANGELOG.md) that test
+  # lacks. Bring test up to date so the next promotion and test builds start from the release:
+  # a fast-forward when test has nothing new, otherwise a merge of main into test. A push made
+  # with the workflow's GITHUB_TOKEN doesn't trigger test-release.yml, so no test build is made.
+  sync-test:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Bring test up to date with main
+        run: |
+          git fetch origin test
+          if git merge-base --is-ancestor origin/test origin/main; then
+            echo "Fast-forwarding test to main"
+            git push origin origin/main:refs/heads/test
+          else
+            echo "test has commits main doesn't; merging main into test"
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git checkout -B test origin/test
+            git merge --no-edit origin/main
+            git push origin test
+          fi
 
   build:
     needs: release-please
@@ -158,6 +191,31 @@ jobs:
             build/out/ClicklySetup.exe `
             build/out/ClicklySetup.exe.sha256 `
             --clobber
+
+      - name: Add the download section to the release notes
+        run: |
+          # release-please writes the changelog; this adds how to install and check the download.
+          # Rebuilding a release (workflow_dispatch) replaces the section instead of adding another.
+          $marker = '<!-- download -->'
+          $body = (gh release view $env:TAG --json body | ConvertFrom-Json).body
+          $i = $body.IndexOf($marker)
+          if ($i -ge 0) { $body = $body.Substring(0, $i).TrimEnd() }
+          $hash = ((Get-Content build/out/ClicklySetup.exe.sha256 -Raw).Trim() -split '\s+')[0]
+          $section = @(
+            $marker,
+            '## Download',
+            '',
+            "Download **``ClicklySetup.exe``** below and run it. It installs for your user only, with no admin rights. If Clickly is already installed, it updates itself from **Settings → Updates**.",
+            '',
+            'Needs Windows 10 or 11 and the WebView2 Runtime (preinstalled on Windows 11). On Windows 11 with Smart App Control on, Windows blocks the installer until the builds are code-signed.',
+            '',
+            'SHA-256 of `ClicklySetup.exe`:',
+            '```',
+            $hash,
+            '```'
+          ) -join "`n"
+          "$body`n`n$section" | Out-File notes.md -Encoding utf8
+          gh release edit $env:TAG --notes-file notes.md
 
       - uses: actions/upload-artifact@v4
         with:

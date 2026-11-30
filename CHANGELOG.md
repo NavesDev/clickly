@@ -5,7 +5,31 @@
 
 ### Features
 
-* 100 clicks per second, profile pictures and a new look ([#16](https://github.com/NavesDev/clickly/issues/16)) ([a815cf1](https://github.com/NavesDev/clickly/commit/a815cf1d8f6b36a7d6333eaefa7641f5ab2cc344))
+* raise the speed limit to 100 clicks per second ([e305dcb](https://github.com/NavesDev/clickly/commit/e305dcb38046763d80a2d9f74e0b20814b47a7f3))
+* **ui:** basic animations ([e2d712f](https://github.com/NavesDev/clickly/commit/e2d712fcde653be879fbfb904c7889aab627c186))
+* **ui:** resizable sidebar that never overflows ([72fcdc6](https://github.com/NavesDev/clickly/commit/72fcdc60e7128f2e94b719faef6a7a99bff37e59))
+* **ui:** soft style for the profile in use ([c65e0e1](https://github.com/NavesDev/clickly/commit/c65e0e16d6cd94a983cedd5abd381ede95191a5a))
+* **ui:** make "keep the button pressed" and the hotkey modes clearer ([5ec65f3](https://github.com/NavesDev/clickly/commit/5ec65f319b5b6fc04c706889ff0d8d0e659cd9f3))
+* **ui:** profile pictures with known game logos ([32e7374](https://github.com/NavesDev/clickly/commit/32e7374323254a107ae66b6cfd02d84004f0311c))
+* save each linked game's icon for its profile picture ([973e5c0](https://github.com/NavesDev/clickly/commit/973e5c033916a824d97ca373990c73603c604f16))
+* replace the toggle beeps with a short UI sound ([43662e3](https://github.com/NavesDev/clickly/commit/43662e34cc31bd5d031cdc8100965aab72b553f2))
+* turn the toggle sounds off by default ([e9fd4e6](https://github.com/NavesDev/clickly/commit/e9fd4e6e3873bfdb3cff3dc9b5e75e3190a67971))
+* open no click by default and soften the selected style ([d9c417a](https://github.com/NavesDev/clickly/commit/d9c417ad1f8682a48c9b898d2e410dc8e77e6f3d))
+* **ui:** shadcn-style select and slider ([9389be9](https://github.com/NavesDev/clickly/commit/9389be9d91d77cba915fb3e91ecab540ba8cd55f))
+* **ui:** style the scrollbars ([be4cd9f](https://github.com/NavesDev/clickly/commit/be4cd9ff1f41366b67518a88823977e6de085fe2))
+* **ui:** use Poppins as the app font ([ab39036](https://github.com/NavesDev/clickly/commit/ab3903668b96c1c9adbc7bb94cca62253e7920aa))
+
+### Bug Fixes
+
+* actually reach 100 clicks per second ([0dfc2da](https://github.com/NavesDev/clickly/commit/0dfc2da482a4a170276f303b2df14350ae239c0a))
+* keep the standard thin window border ([4dff74b](https://github.com/NavesDev/clickly/commit/4dff74b7de62b6e1c29dda2051b5fda8fc3b1308))
+* remove the white strip at the top of the window ([52163f8](https://github.com/NavesDev/clickly/commit/52163f87d21faeac991a0f320a8663b9579d3d8d))
+* keep the mouse button held with "Hold the button" ([d87c006](https://github.com/NavesDev/clickly/commit/d87c006f608772c24ffaefa80452920614b6ed40))
+* open the app again after adding the updater ([#15](https://github.com/NavesDev/clickly/issues/15)) ([f975a8d](https://github.com/NavesDev/clickly/commit/f975a8d2cdd427190b01f36bb338e72a30239c16))
+
+### Documentation
+
+* rewrite the README with screenshots and add CLAUDE.md ([c7b5014](https://github.com/NavesDev/clickly/commit/c7b50145994d20b5b32f5ef8092ad58b276179b1))
 
 ## [1.1.1](https://github.com/NavesDev/clickly/compare/v1.1.0...v1.1.1) (2026-11-30)
 

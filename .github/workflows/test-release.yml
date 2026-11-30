@@ -1,7 +1,8 @@
 # Test channel (architecture D12)
 #
 # Every push to the test branch builds "Clickly Test" and publishes it as a GitHub pre-release
-# tagged v<current version>-test.<run number>, for example v1.0.3-test.12. Clickly Test installs
+# tagged v<latest stable version>-test.<run number>, for example v1.0.3-test.12, with notes listing
+# every change on test that isn't in a stable release yet (build/release-notes.ps1). Clickly Test installs
 # next to Clickly, and its updater looks only at these pre-releases, so a test build is one
 # click away from the installed copy.
 #
@@ -38,13 +39,20 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the notes list every commit since the last promotion to main
 
       - name: Pick the version
         run: |
-          $base = (Get-Content .release-please-manifest.json -Raw | ConvertFrom-Json).'.'
+          # The latest stable release, not test's own manifest: release-please bumps the manifest
+          # only on main, so on test it lags behind after every release.
+          $stable = (gh release view --json tagName | ConvertFrom-Json).tagName -replace '^v', ''
+          $manifest = (Get-Content .release-please-manifest.json -Raw | ConvertFrom-Json).'.'
+          $base = if ([version]$manifest -gt [version]$stable) { $manifest } else { $stable }
           $version = "$base-test.${{ github.run_number }}"
           "VERSION=$version" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
           "TAG=v$version" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "STABLE=$stable" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
           Write-Host "Building Clickly Test $version"
 
       - uses: actions/setup-node@v4
@@ -83,19 +91,18 @@ jobs:
 
       - name: Publish the pre-release
         run: |
-          $subject = git log -1 --format=%s
-          $notes = @(
-            "Test build of ``$env:GITHUB_SHA`` from the ``test`` branch: $subject",
-            '',
-            'Installs as **Clickly Test**, next to Clickly, with its own settings.',
-            'Not tested yet: use it to try changes before they reach a stable release.'
-          ) -join "`n"
+          # Everything on test that isn't in a stable release yet. test is promoted with merge
+          # commits and fast-forwarded after each release, so that's simply what main lacks.
+          ./build/release-notes.ps1 -Range "origin/main..$env:GITHUB_SHA" -Mode test `
+            -RepoUrl "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY" `
+            -Sha $env:GITHUB_SHA -StableVersion $env:STABLE | Out-File notes.md -Encoding utf8
+          Get-Content notes.md
           gh release create $env:TAG `
             build/out/ClicklyTestSetup.exe `
             build/out/ClicklyTestSetup.exe.sha256 `
             --target $env:GITHUB_SHA `
             --title "Clickly Test $env:VERSION" `
-            --notes $notes `
+            --notes-file notes.md `
             --prerelease `
             --latest=false
 
