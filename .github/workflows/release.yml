@@ -56,9 +56,22 @@ jobs:
         if: steps.release.outputs.release_created != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          # The pull request release-please just opened or updated, as JSON (empty when none).
+          RELEASE_PR: ${{ steps.release.outputs.pr }}
         run: |
-          numbers=$(gh pr list --repo "$GITHUB_REPOSITORY" --base main --state open \
-            --label "autorelease: pending" --json number --jq '.[].number')
+          # Take the number from release-please itself. Searching by its "autorelease: pending"
+          # label right after it's added finds nothing: GitHub's search index lags a few seconds.
+          numbers=""
+          if [ -n "$RELEASE_PR" ]; then
+            numbers=$(jq -r '.number // empty' <<< "$RELEASE_PR")
+          fi
+          # Fallback, e.g. a release pull request left open by an earlier run: list open pull
+          # requests by release-please's branch name, which doesn't go through the search index.
+          if [ -z "$numbers" ]; then
+            numbers=$(gh pr list --repo "$GITHUB_REPOSITORY" --base main --state open \
+              --json number,headRefName \
+              --jq '.[] | select(.headRefName | startswith("release-please--branches--main")) | .number')
+          fi
           if [ -z "$numbers" ]; then
             echo "No release pull request to merge."
             echo "merged=false" >> "$GITHUB_OUTPUT"
