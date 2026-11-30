@@ -102,6 +102,7 @@ $appEntries = @(Get-DistEntries (Join-Path $root 'ui\dist') 'ui')
 foreach ($icon in 'clickly.ico', 'clickly-off.ico') {
     $appEntries += @{ Source = (Join-Path $PSScriptRoot "icons\$icon"); Name = "icons/$icon" }
 }
+$appEntries += @{ Source = (Join-Path $PSScriptRoot 'sounds\toggle.wav'); Name = 'sounds/toggle.wav' }
 $appEntries += $loaderEntry
 Write-ResourceList (Join-Path $out 'resources.ahk') $appEntries 'CLICKLY_RESOURCES' $channelLines
 $app = Join-Path $out "$appName.exe"

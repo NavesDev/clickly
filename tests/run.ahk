@@ -7,6 +7,7 @@
 #Include ..\src\core\ClickEngine.ahk
 #Include ..\src\core\Config.ahk
 #Include ..\src\core\Updater.ahk
+#Include ..\src\core\Sounds.ahk
 #Include ..\src\common\Channel.ahk
 #Include ..\src\common\WebView2Check.ahk
 #Include ..\setup\Installer.ahk

@@ -839,10 +839,10 @@ class State {
         return Model.UniqueId(prefix, ids)
     }
 
-    ; "Sound on toggle". The beep runs on its own timer so it never delays a hotkey.
+    ; "Sound on toggle" (off by default). Sounds.Play is asynchronous, so it never delays a hotkey.
     Feedback(on) {
         if this.settings.sounds && !State.silent
-            SetTimer(() => SoundBeep(on ? 1400 : 900, 35), -1)
+            Sounds.Play(on)
     }
 
     static silent := false
