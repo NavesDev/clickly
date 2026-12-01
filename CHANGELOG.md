@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.2](https://github.com/NavesDev/clickly/compare/v1.2.1...v1.2.2) (2026-12-01)
+
+
+### Documentation
+
+* add the Clickly landing page on GitHub Pages ([41c4de6](https://github.com/NavesDev/clickly/commit/41c4de6647b193ecbc073968cada87607de020d8))
+* add the Clickly landing page on GitHub Pages ([4d9a176](https://github.com/NavesDev/clickly/commit/4d9a1768ecd893c3bacf44c46881e309a7ee8a6c))
+* link the website from the README ([5ddc5be](https://github.com/NavesDev/clickly/commit/5ddc5befce5d9969283f7533df506cf84d9233c2))
+
 ## [1.2.1](https://github.com/NavesDev/clickly/compare/v1.2.0...v1.2.1) (2026-11-30)
 
 
