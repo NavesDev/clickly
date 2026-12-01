@@ -1,0 +1,83 @@
+/* Page basics and the pieces shared by every section: nav, buttons, keycaps, language menu, motion. */
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+html, body { background: var(--bg); color: var(--text); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+/* ---------- nav ---------- */
+.nav {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
+  width: min(1200px, calc(100% - 32px)); height: 72px;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 24px;
+  background: rgba(255, 255, 255, .62); backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 10px 30px rgba(31, 31, 30, .06);
+  user-select: none;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; color: var(--text); text-decoration: none; }
+.brand svg { width: 26px; height: 26px; }
+.links { display: flex; gap: 32px; }
+.links a { color: var(--soft); text-decoration: none; font-size: 14.5px; transition: color .2s; }
+.links a:hover { color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
+  font: 500 14.5px var(--font-sans); color: #fff; text-decoration: none;
+  background: linear-gradient(#34342f, #1f1f1e); padding: 10px 16px; border-radius: 10px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset, 0 8px 22px rgba(31, 31, 30, .22);
+  transition: transform .15s, box-shadow .2s;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255, 255, 255, .18) inset, 0 12px 30px rgba(31, 31, 30, .25), 0 0 44px color-mix(in srgb, var(--b1) 40%, transparent); }
+.btn:active { transform: translateY(1px) scale(.98); }
+.btn svg { width: 15px; height: 15px; }
+.btn-ghost { color: var(--text); background: rgba(255, 255, 255, .75); box-shadow: 0 0 0 1px rgba(0, 0, 0, .1) inset, 0 4px 14px rgba(31, 31, 30, .06); }
+.btn-ghost:hover { box-shadow: 0 0 0 1px rgba(0, 0, 0, .18) inset, 0 8px 20px rgba(31, 31, 30, .1); }
+.cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.meta { font: 12.5px var(--font-mono); color: var(--muted); }
+
+/* ---------- keycaps ---------- */
+kbd { font: 500 .85em var(--font-mono); padding: 1px 6px; border-radius: 5px; background: #fff; border: 1px solid rgba(0, 0, 0, .16); box-shadow: 0 1px 0 rgba(0, 0, 0, .1); color: var(--text); }
+/* big key, white with a black rim like the 3D cursor */
+.cap { display: inline-grid; place-items: center; min-width: 46px; height: 42px; padding: 0 10px; border-radius: 10px; font: 600 15px var(--font-mono);
+  background: #fff; border: 2px solid var(--text); box-shadow: 0 4px 0 var(--text); }
+
+/* ---------- language menu ----------
+   A vanilla port of Hirael's Language Switcher (MIT, Mohammad Shehadeh,
+   https://hirael.com/components/navigation/language-switcher): each language in its own script,
+   its name in the current UI language beside it when that differs, and a check on the current one. */
+.lang { position: relative; }
+.ico { width: 16px; height: 16px; flex: none; }
+.lang-trigger { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 10px 0 12px; cursor: pointer;
+  font: 500 14px var(--font-sans); color: var(--text); background: rgba(255, 255, 255, .75); border: 1px solid rgba(0, 0, 0, .1); border-radius: 10px;
+  transition: border-color .2s, background .2s; }
+.lang-trigger:hover, .lang-trigger[aria-expanded="true"] { border-color: rgba(0, 0, 0, .2); background: #fff; }
+.lang-trigger .ico { color: var(--muted); }
+.lang-trigger .chev { width: 14px; height: 14px; transition: transform .2s; }
+.lang-trigger[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.lang-menu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 200px; padding: 6px; z-index: 40;
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px rgba(31, 40, 64, .16), 0 2px 6px rgba(31, 40, 64, .06);
+  transform-origin: top right; animation: menu-in .16s var(--ease-out); }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+.lang-menu button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 10px; border: 0; border-radius: 9px; background: transparent;
+  cursor: pointer; font: 500 14px var(--font-sans); color: var(--text); text-align: left; }
+.lang-menu button:hover, .lang-menu button:focus-visible { background: #f2f4f8; outline: none; }
+.lang-menu span { flex: 1; }
+.lang-menu small { font-size: 12px; color: var(--muted); font-weight: 400; }
+.lang-menu .check { color: var(--b2); visibility: hidden; }
+.lang-menu [aria-checked="true"] .check { visibility: visible; }
+
+/* ---------- motion ---------- */
+/* hero entrance */
+.in { opacity: 0; transform: translateY(14px); animation: in .9s var(--ease-out) forwards; animation-delay: var(--delay, 0s); }
+@keyframes in { to { opacity: 1; transform: none; } }
+/* sections fade up as they scroll in (js/reveal.js adds .seen) */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
+.reveal.seen { opacity: 1; transform: none; }
+
+@media (max-width: 860px) { .links { display: none; } .nav { height: 60px; } }
+@media (max-width: 480px) { .nav .btn span, #langCur { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .in, .reveal { animation: none; transition: none; opacity: 1; transform: none; }
+}
