@@ -1,0 +1,19 @@
+/* Colors and fonts, taken from the app's light theme (ui/src/shared/styles/tokens.css). */
+:root {
+  --bg: #f3f3f1;     /* page */
+  --text: #1f1f1e;   /* text-primary */
+  --soft: #5f5e5a;   /* text-secondary */
+  --muted: #8a8984;  /* text-muted */
+  --line: rgba(0, 0, 0, .08);
+
+  --b1: #4a8cf0;     /* fill-accent (dark theme) */
+  --b2: #2f6fd6;     /* fill-accent (light theme) */
+  --b3: #8fb8f5;     /* text-accent (dark theme) */
+  --b4: #5fbf83;     /* border-success, a second hue used sparingly in the hero bands */
+  --hl: #d6e8ff;     /* streak of light running along the hero bands */
+  --pressed: #e6f0fc; /* bg-accent, a pressed keycap */
+
+  --font-sans: "Poppins", "Segoe UI Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+}

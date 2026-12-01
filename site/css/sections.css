@@ -1,0 +1,101 @@
+/* Sections below the hero: features, app tour, FAQ, final call to action, footer. */
+.section { max-width: 1120px; margin: 0 auto; padding: 200px 24px 0; scroll-margin-top: 40px; }
+.hero + .section { padding-top: 160px; }
+.head h2 { font-weight: 600; font-size: clamp(30px, 4.2vw, 50px); line-height: 1.08; letter-spacing: -.035em; }
+.head.center { text-align: center; }
+
+/* ---------- features ---------- */
+.bento { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 32px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 28px 30px 32px; box-shadow: 0 10px 30px rgba(31, 31, 30, .04); }
+.card h3 { font-weight: 600; font-size: 20px; letter-spacing: -.015em; margin-top: 28px; }
+.card p { color: var(--muted); font-size: 15px; line-height: 1.6; margin-top: 6px; }
+.viz { min-height: 180px; border-radius: 14px; background: linear-gradient(180deg, #f6f7f9, #eef1f6); border: 1px solid rgba(0, 0, 0, .05);
+  display: flex; flex-direction: column; justify-content: center; padding: 16px; position: relative; overflow: hidden; }
+
+/* several clicks: two rows with live counters (js/sections/features.js) */
+.list { gap: 10px; }
+.row-item { display: grid; grid-template-columns: 30px 1fr auto auto; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.row-item .tag { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #eef2f8; font: 600 12px var(--font-mono); color: var(--b2); }
+.row-item b { font-weight: 500; font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-item .num { font: 500 14px var(--font-mono); color: var(--soft); min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* speed: a slider the visitor can drag */
+.speed-top { display: flex; align-items: baseline; gap: 8px; }
+.speed-top .big { font: 600 40px var(--font-mono); letter-spacing: -.02em; }
+.speed-top .unit { color: var(--muted); font-size: 14px; }
+.speed input { width: 100%; margin-top: 12px; accent-color: var(--b2); }
+
+/* press or hold: F6 taps on and off, F7 stays down for a while */
+.modes { flex-direction: row; justify-content: space-around; align-items: center; }
+.modes .toggle { animation: toggle 2.4s infinite; }
+.modes .hold { animation: hold 2.4s infinite; }
+@keyframes toggle {
+  0%, 8%, 100% { transform: none; box-shadow: 0 4px 0 var(--text); }
+  3% { transform: translateY(4px); box-shadow: 0 0 0 var(--text); }
+  3%, 50% { background: var(--pressed); }
+  52% { background: #fff; transform: translateY(4px); box-shadow: 0 0 0 var(--text); }
+  56% { transform: none; box-shadow: 0 4px 0 var(--text); }
+}
+@keyframes hold {
+  0%, 20%, 70%, 100% { transform: none; box-shadow: 0 4px 0 var(--text); background: #fff; }
+  24%, 66% { transform: translateY(4px); box-shadow: 0 0 0 var(--text); background: var(--pressed); }
+}
+
+/* fixed point: a crosshair drifting around one spot */
+.fixed { align-items: center; }
+.cross { width: 46px; height: 46px; position: relative; animation: aim 3s ease-in-out infinite; }
+.cross::before, .cross::after { content: ""; position: absolute; background: var(--text); border-radius: 2px; }
+.cross::before { left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; }
+.cross::after { top: 50%; left: 0; right: 0; height: 2px; margin-top: -1px; }
+@keyframes aim { 0%, 100% { transform: translate(-10px, 6px); } 50% { transform: translate(8px, -6px); } }
+
+/* ---------- app tour: tabs over a sliding strip of real screenshots (js/sections/tour.js) ---------- */
+.tour { max-width: 820px; margin: 32px auto 0; text-align: center; }
+.tour-tabs { display: inline-flex; gap: 4px; padding: 5px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.tour-tabs button { position: relative; overflow: hidden; border: 0; background: transparent; cursor: pointer;
+  font: 500 15px var(--font-sans); color: var(--soft); padding: 10px 18px; border-radius: 10px; transition: background .25s, color .25s; }
+.tour-tabs button[aria-selected="true"] { background: var(--text); color: #fff; }
+/* progress bar on the black active tab */
+.tour-tabs button i { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: rgba(255, 255, 255, .75); }
+.tour-tabs button[aria-selected="true"] i { animation: fill 5s linear forwards; }
+.tour.paused .tour-tabs i { animation: none !important; width: 0; }
+@keyframes fill { to { width: 100%; } }
+.tour-cap { color: var(--muted); font-size: 17px; margin: 22px auto 28px; min-height: 1.6em; }
+.tour-frame { overflow: hidden; border-radius: 20px; border: 1px solid rgba(0, 0, 0, .12); background: #232322; touch-action: pan-y;
+  box-shadow: 0 40px 80px -24px rgba(31, 40, 64, .3), 0 12px 30px rgba(31, 40, 64, .08); }
+.tour-track { display: flex; transition: transform .6s cubic-bezier(.6, 0, .2, 1); }
+.tour-track img { flex: 0 0 100%; width: 100%; height: auto; display: block; user-select: none; -webkit-user-drag: none; }
+
+/* ---------- FAQ ---------- */
+.faq { max-width: 760px; margin: 56px auto 0; display: grid; gap: 10px; }
+.faq details { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 0 20px; transition: box-shadow .25s; }
+.faq details[open] { box-shadow: 0 12px 30px rgba(31, 31, 30, .06); }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 500; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font: 400 22px var(--font-mono); color: var(--muted); transition: transform .25s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { color: var(--soft); line-height: 1.6; padding-bottom: 18px; }
+
+/* ---------- final call to action ---------- */
+.final { text-align: center; border-radius: 28px; padding: 72px 24px; border: 1px solid var(--line);
+  background: radial-gradient(ellipse 60% 80% at 50% 0%, #dce8fb 0%, rgba(220, 232, 251, 0) 70%), #fff;
+  box-shadow: 0 30px 60px -30px rgba(31, 40, 64, .25); }
+.final h2 { font-weight: 600; font-size: clamp(34px, 5vw, 60px); letter-spacing: -.04em; }
+.final > p { color: var(--soft); margin: 12px 0 28px; font-size: 17px; }
+.final .meta { margin-top: 16px; }
+
+/* ---------- footer ---------- */
+.foot { max-width: 1120px; margin: 160px auto 0; padding: 28px 24px 40px; border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.foot nav { display: flex; gap: 22px; flex-wrap: wrap; }
+.foot nav a { color: var(--soft); text-decoration: none; font-size: 14px; }
+.foot nav a:hover { color: var(--text); }
+.foot small { color: var(--muted); font: 12px var(--font-mono); }
+
+@media (max-width: 900px) {
+  .section, .hero + .section { padding-top: 120px; }
+  .bento { grid-template-columns: 1fr; }
+  .tour-tabs { display: flex; overflow-x: auto; max-width: 100%; }
+  .tour-tabs button { flex: none; padding: 9px 14px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .modes .cap, .cross { animation: none; } }

@@ -15,6 +15,10 @@ name: Test release
 on:
   push:
     branches: [test]
+    # The landing page isn't part of the app: changes to it alone don't build a test release.
+    paths-ignore:
+      - site/**
+      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:

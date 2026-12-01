@@ -12,6 +12,7 @@ Several clicks at once, per-game profiles, and hotkeys that get out of the way w
 ![AutoHotkey v2](https://img.shields.io/badge/AutoHotkey-v2-2f6fd6)
 
 [**Download**](https://github.com/NavesDev/clickly/releases/latest) ·
+[Website](https://navesdev.github.io/clickly/) ·
 [Features](#features) ·
 [How it works](#how-profiles-work) ·
 [Development](#development) ·
@@ -112,6 +113,7 @@ src/        AutoHotkey core: state, click engine, hotkeys, focus watcher, config
 setup/      the installer (ClicklySetup.exe)
 ui/         React + TypeScript + Vite: the app UI (index.html) and the Setup UI (setup.html)
 tests/      core and installer tests
+site/       the website, published on GitHub Pages
 build/      build script, icons, sounds
 docs/       specification, architecture, mockups
 ```
@@ -137,6 +139,12 @@ AutoHotkey64.exe src\Clickly.ahk --dev           # the real core with the Vite d
 AutoHotkey64.exe setup\ClicklySetup.ahk          # the real installer: installs build\out\Clickly.exe for your user
 AutoHotkey64.exe /ErrorStdOut tests\run.ahk      # core and installer tests (exit code = failures)
 powershell -ExecutionPolicy Bypass -File build\build.ps1   # Clickly.exe and ClicklySetup.exe (needs Ahk2Exe)
+```
+
+### Website
+The [website](https://navesdev.github.io/clickly/) is static HTML, CSS and JavaScript in `site/`, with no build step. Every push to `main` that changes it (or the screenshots in `docs/images`) publishes it to GitHub Pages. It isn't part of the app, so it doesn't build test releases or count toward versions.
+```powershell
+python site/serve.py   # http://localhost:5180, screenshots served from docs/images
 ```
 
 ### Contributing and releases

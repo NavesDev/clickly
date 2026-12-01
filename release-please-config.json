@@ -25,7 +25,8 @@
         "src/Clickly.ahk",
         "setup/ClicklySetup.ahk",
         { "type": "json", "path": "ui/package.json", "jsonpath": "$.version" }
-      ]
+      ],
+      "exclude-paths": ["site", ".github/workflows/pages.yml"]
     }
   }
 }
